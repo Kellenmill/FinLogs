@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# IDE / OS
+.vscode/
+.DS_Store
