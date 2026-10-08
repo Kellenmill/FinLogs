@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Dependencies
+venv/
+
+# Build output
+dist/
+build/
+__pycache__/
+*.pyc
+
+# IDE / OS
+.vscode/
+.DS_Store
+
+# Databases
+*.db
+instance/
