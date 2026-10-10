@@ -81,6 +81,34 @@ The app should track:
 - The app should be small enough to build across course sprints.
 - The code should be readable and organized.
 
+## Testing and Verification Intent
+
+A formal testing framework is not required yet. These behaviors will be checked by hand in the browser and by looking at the database, with automated tests added in a later sprint.
+
+### 1. Searching the species list
+
+- **What should happen:** Typing in the search bar suggests species whose common or scientific name matches.
+- **Normal case:** Typing "great" suggests Great White Shark and Great Hammerhead.
+- **Edge case:** Typing "zzz" matches nothing.
+- **Expected result:** Matching species appear as suggestions; with no matches, the app shows "No results."
+- **Evidence:** The suggestions shown in the browser match the species in the database for several test searches, including a common name, a scientific name, and a search with no matches.
+
+### 2. Viewing a species' zones on the map
+
+- **What should happen:** Selecting a species from the list opens its page and shows its zones on the map.
+- **Normal case:** Selecting Great White Shark shows its zones, and each zone type can be turned on and off.
+- **Edge cases:** Species are selected from existing entries, so the user cannot pick a species that doesn't exist. If a species has no zone data, or someone visits a species URL that doesn't exist (for example, `/species/999`), the app handles it.
+- **Expected result:** Zones appear on the map for the selected species. A species with no zones shows a "No data available" message, and a missing species shows a "not found" page instead of crashing.
+- **Evidence:** The zones drawn on the map match the zone rows in the database for that species, and the no-data and not-found cases show the correct messages.
+
+### 3. Logging a sighting
+
+- **What should happen:** Submitting the sighting form saves a new sighting linked to a species.
+- **Normal case:** A form with a species, date, and location (plus optional length, observer, and notes) is submitted.
+- **Error case:** The date or location is left blank.
+- **Expected result:** A complete form saves the sighting and it appears in the sightings list. An incomplete form shows an error message and saves nothing.
+- **Evidence:** The new sighting appears in the sightings list and as a new row in the `sightings` table; after a failed submission, the row count in the table is unchanged.
+
 ## Out of scope
 
 - User accounts and authentication
