@@ -6,7 +6,9 @@ It is built with Python, Flask, and SQLite.
 
 ## Current Sprint Status
 
-Sprint 1 is a project definition sprint. It establishes the project vision, initial requirements, a simple starting architecture, and AI-use records.
+Sprint 1 is complete
+
+It is a project definition sprint. It established the project vision, initial requirements, a simple starting architecture, and AI-use records.
 
 This sprint also includes some early starter code: the Flask app setup, a SQLite schema, and a small set of seed data. No pages or routes have been built yet.
 
