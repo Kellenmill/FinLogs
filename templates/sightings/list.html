@@ -1,0 +1,25 @@
+<!doctype html>
+<title>Sightings - Shark Data</title>
+<h1>Sightings</h1>
+<p><a href="{{ url_for('sightings.new_sighting') }}">Add a sighting</a></p>
+
+{% if sightings %}
+  <table>
+    <tr>
+      <th>Date</th><th>Species</th><th>Location</th>
+      <th>Est. length (m)</th><th>Observer</th><th>Notes</th>
+    </tr>
+    {% for s in sightings %}
+      <tr>
+        <td>{{ s.sighting_date }}</td>
+        <td>{{ s.common_name }}</td>
+        <td>{{ s.location }}</td>
+        <td>{{ s.est_length_m or '' }}</td>
+        <td>{{ s.observer or '' }}</td>
+        <td>{{ s.notes or '' }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p>No sightings yet.</p>
+{% endif %}
