@@ -31,7 +31,9 @@
   </p>
   <p>
     <label for="est_length_m">Estimated length (m)</label>
-    <input type="number" step="0.1" min="0" name="est_length_m" id="est_length_m"
+    <input type="text" inputmode="decimal" pattern="\d*\.?\d+"
+           title="Enter a length like 3 or 3.5"
+           name="est_length_m" id="est_length_m"
            value="{{ request.form.get('est_length_m', '') }}">
   </p>
   <p>

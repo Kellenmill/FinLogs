@@ -78,6 +78,16 @@ class SightingFormTests(unittest.TestCase):
         self.assertIsNone(row["observer"])
         self.assertIsNone(row["notes"])
 
+    def test_length_without_leading_zero_is_saved(self):
+        before = self.count_sightings()
+        self.client.post("/sightings/new", data=self.valid_form(est_length_m=".5"))
+        self.assertEqual(self.count_sightings(), before + 1)
+        with self.app.app_context():
+            row = get_db().execute(
+                "SELECT est_length_m FROM sightings ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        self.assertEqual(row["est_length_m"], 0.5)
+
     def test_missing_date_shows_error_and_saves_nothing(self):
         before = self.count_sightings()
         response = self.client.post(
@@ -118,6 +128,28 @@ class SightingFormTests(unittest.TestCase):
         )
         self.assertIn(b"Estimated length must be a number.", response.data)
         self.assertEqual(self.count_sightings(), before)
+
+    def test_scientific_notation_length_shows_error_and_saves_nothing(self):
+        before = self.count_sightings()
+        response = self.client.post(
+            "/sightings/new", data=self.valid_form(est_length_m="1e5")
+        )
+        self.assertIn(b"Estimated length must be a number.", response.data)
+        self.assertEqual(self.count_sightings(), before)
+
+    def test_date_without_four_digit_year_saves_nothing(self):
+        # Date inputs in some browsers allow years longer than 4 digits
+        for bad_date in ("20260-08-01", "26-08-01"):
+            with self.subTest(sighting_date=bad_date):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(sighting_date=bad_date)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    b"Date must be in YYYY-MM-DD format.", response.data
+                )
+                self.assertEqual(self.count_sightings(), before)
 
     def test_form_keeps_entered_values_after_error(self):
         response = self.client.post(

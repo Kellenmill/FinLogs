@@ -1,5 +1,7 @@
 """Sighting routes: list sightings and add a new one (basic first version)."""
 
+import re
+
 from flask import Blueprint, redirect, render_template, request, url_for
 
 from db import get_db
@@ -44,12 +46,14 @@ def new_sighting():
             errors.append("Species not found.")
         if not sighting_date:
             errors.append("Date is required.")
+        elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", sighting_date):
+            errors.append("Date must be in YYYY-MM-DD format.")
         if not location:
             errors.append("Location is required.")
         if est_length_m:
-            try:
+            if re.fullmatch(r"\d*\.?\d+", est_length_m):
                 est_length_m = float(est_length_m)
-            except ValueError:
+            else:
                 errors.append("Estimated length must be a number.")
 
         if not errors:
