@@ -40,6 +40,16 @@ AI also pointed out issues to address later:
 
 These have not been fixed yet and are planned for a later sprint.
 
+## Sprint 2 Use
+
+AI helped write the sighting form code and its tests (`sightings.py` and `tests/test_sightings.py`).
+
+- **Accepted:** Most of the tests that AI generated at first.
+- **Changed:** One of the AI's tests allowed numbers with an `e` in them (scientific notation, like `1e5`) for the estimated length. I did not want that, so I had the AI change the test to make sure `e` and similar cases are rejected, then update the code to match.
+- **Gaps found:** The first version missed some cases, such as dates whose year was not four digits long (like `20260-08-01`). For each gap, I had the AI write a test for it first, confirmed the test failed, then had it change the code until the test passed.
+- **Rejected:** Nothing so far.
+- **Verified:** I ran the tests with `python -m pytest -v` (13 passed) and also tested the form myself on the local web page the app creates.
+
 ## Student Review
 
 Before accepting AI-assisted work, I reviewed it and made changes:
