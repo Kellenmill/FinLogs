@@ -6,11 +6,9 @@ It is built with Python, Flask, and SQLite.
 
 ## Current Sprint Status
 
-Sprint 1 is complete
+Sprint 1 is complete. It defined the project vision, requirements, architecture, and AI-use records, and added starter code for the Flask app and SQLite database.
 
-It is a project definition sprint. It established the project vision, initial requirements, a simple starting architecture, and AI-use records.
-
-This sprint also includes some early starter code: the Flask app setup, a SQLite schema, and a small set of seed data. No pages or routes have been built yet.
+Sprint 2 is in progress. It has produced a small piece of working code: a basic draft of the sighting form, which saves valid sightings to the database and shows them in a sightings list. It also adds automated tests for the form, run with `python -m pytest -v` (13 passing). See [Sprint status](docs/sprint-status.md) for details.
 
 ## Sprint 1 Documents
 
@@ -30,3 +28,5 @@ This branch includes:
 - `requirements.txt` for Python dependencies.
 - `app.py` and `db.py` for the Flask app and database helpers.
 - `schema.sql` and `seed.sql` for the database tables and starter data.
+- `sightings.py` and `templates/sightings/` for the sighting form and list.
+- `tests/` for automated tests (pytest).

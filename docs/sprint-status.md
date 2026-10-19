@@ -18,9 +18,12 @@ Sprint 2 is in progress.
 - The species list, species detail page, and map have not been built.
 - The schema still stores a single maximum length, and there is no zones table yet.
 
-## Next Priority
+## Next Steps
 
-Sprint 2 should add one small runnable slice: the sighting form, with sightings that can be created and viewed. Sprint 2 should also update the schema to store ranges and add a zones table, while keeping the project scope modest.
+- Add editing and deleting sightings.
+- Replace the species dropdown on the sighting form with a species search.
+- Add more tests for the new features.
+- Decide whether the schema update (length ranges and zones table) happens in Sprint 2 or moves to Sprint 3.
 
 ## Test Evidence
 
