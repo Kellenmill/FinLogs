@@ -2,12 +2,18 @@
 .env
 
 # Dependencies
-node_modules/
+venv/
 
 # Build output
 dist/
 build/
+__pycache__/
+*.pyc
 
 # IDE / OS
 .vscode/
 .DS_Store
+
+# Databases
+*.db
+instance/
