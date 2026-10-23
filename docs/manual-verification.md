@@ -7,8 +7,8 @@ This document records the manual checks I ran on the Sprint 2 feature slice (log
 ## Setup
 
 1. Installed dependencies with `pip install -r requirements.txt`.
-2. Reset the database with `flask --app app init-db`.
-3. Started the app with `flask --app app run` and opened <http://localhost:5000/sightings/>.
+2. Reset the database with `flask --app src/app init-db`.
+3. Started the app with `flask --app src/app run` and opened <http://localhost:5000/sightings/>.
 
 ## Actions, Expected Results, and Observed Results
 
