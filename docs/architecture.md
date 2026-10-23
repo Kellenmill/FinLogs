@@ -19,22 +19,22 @@ User
 Client (HTML pages rendered from Jinja templates)
   |   GET /sightings/, GET /sightings/new, POST /sightings/new
   v
-Server (Flask app: app.py + sightings.py blueprint)
+Server (Flask app: src/app.py + src/sightings.py blueprint)
   |   SQL queries through db.py
   v
-Data and persistence (SQLite: instance/shark_data.db)
+Data and persistence (SQLite: src/instance/shark_data.db)
 ```
 
 ## Client
 
-The client is two plain HTML pages built from Jinja templates. There is no JavaScript yet.
+The client is two plain HTML pages built from Jinja templates in `src/templates/`. There is no JavaScript yet.
 
 - `templates/sightings/list.html` shows a table of all sightings (date, species, location, estimated length, observer, notes) and a link to add a sighting.
 - `templates/sightings/form.html` is the new sighting form. Species is a dropdown filled from the database. The form uses basic browser checks (`required` fields, a date picker, and a number pattern for length), and shows any error messages the server sends back.
 
 ## Server
 
-The server is a Flask application split into three files:
+The server is a Flask application in the `src/` folder, split into three files:
 
 - `app.py` uses an app factory (`create_app`) that sets the database path, registers the database helpers, and registers the sightings blueprint. Tests pass their own settings, such as a temporary database.
 - `db.py` opens one SQLite connection per request, turns on foreign keys, closes the connection at the end of the request, and adds the `flask init-db` command.
@@ -59,10 +59,10 @@ All routes return full HTML pages. There are no JSON endpoints yet.
 
 ## Data
 
-The SQLite database file is `instance/shark_data.db`. It is not stored in git; `flask --app app init-db` creates it.
+The SQLite database file is `src/instance/shark_data.db`. It is not stored in git; `flask --app src/app init-db` creates it.
 
-- `schema.sql` drops and recreates the tables.
-- `seed.sql` loads starter species and sightings.
+- `src/schema.sql` drops and recreates the tables.
+- `src/seed.sql` loads starter species and sightings.
 
 Tables:
 

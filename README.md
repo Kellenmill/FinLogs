@@ -31,13 +31,13 @@ These steps assume Python 3 is installed. Run them from the main project folder.
 3. Create the database and load the starter species and sightings. The database file is not stored in the repository, so this step is required on a fresh clone. Running it again resets the data.
 
    ```bash
-   flask --app app init-db
+   flask --app src/app init-db
    ```
 
 4. Start the app:
 
    ```bash
-   flask --app app run
+   flask --app src/app run
    ```
 
 5. Open <http://localhost:5000/sightings/> in a browser. (There is no home page yet, so `http://localhost:5000/` shows "Not Found".)
@@ -88,7 +88,8 @@ This repository includes:
 - `.gitignore` for local secrets, virtual environments, caches, and generated databases.
 - `.gitattributes` for consistent text handling across platforms.
 - `requirements.txt` for Python dependencies.
-- `app.py` and `db.py` for the Flask app and database helpers.
-- `schema.sql` and `seed.sql` for the database tables and starter data.
-- `sightings.py` and `templates/sightings/` for the sighting form and list.
-- `tests/` for automated tests (pytest).
+- `src/` for the application code:
+  - `src/app.py` and `src/db.py` for the Flask app and database helpers.
+  - `src/schema.sql` and `src/seed.sql` for the database tables and starter data.
+  - `src/sightings.py` and `src/templates/sightings/` for the sighting form and list.
+- `tests/` for automated tests (pytest), with `pytest.ini` pointing pytest at `src/`.
