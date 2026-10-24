@@ -1,0 +1,51 @@
+<!doctype html>
+<title>New Sighting - Shark Data</title>
+<h1>New Sighting</h1>
+
+{% for error in errors %}
+  <p class="error">{{ error }}</p>
+{% endfor %}
+
+<form method="post">
+  <p>
+    <label for="species_id">Species</label>
+    <select name="species_id" id="species_id" required>
+      <option value="">-- choose a species --</option>
+      {% for sp in species %}
+        <option value="{{ sp.id }}"
+          {% if request.form.get('species_id') == sp.id|string %}selected{% endif %}>
+          {{ sp.common_name }}
+        </option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="sighting_date">Date</label>
+    <input type="date" name="sighting_date" id="sighting_date"
+           value="{{ request.form.get('sighting_date', '') }}" required>
+  </p>
+  <p>
+    <label for="location">Location</label>
+    <input name="location" id="location"
+           value="{{ request.form.get('location', '') }}" required>
+  </p>
+  <p>
+    <label for="est_length_m">Estimated length (m)</label>
+    <input type="text" inputmode="decimal" pattern="\d*\.?\d+"
+           title="Enter a length like 3 or 3.5"
+           name="est_length_m" id="est_length_m"
+           value="{{ request.form.get('est_length_m', '') }}">
+  </p>
+  <p>
+    <label for="observer">Observer</label>
+    <input name="observer" id="observer"
+           value="{{ request.form.get('observer', '') }}">
+  </p>
+  <p>
+    <label for="notes">Notes</label><br>
+    <textarea name="notes" id="notes">{{ request.form.get('notes', '') }}</textarea>
+  </p>
+  <p><input type="submit" value="Save sighting"></p>
+</form>
+
+<p><a href="{{ url_for('sightings.list_sightings') }}">Back to sightings</a></p>

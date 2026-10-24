@@ -7,7 +7,7 @@ This document records how AI was used while building the Shark Data project. AI 
 ## Tools Used
 
 - Claude (chat)
-- Claude Code (a small amount)
+- Claude Code (a small amount in Sprint 1, more in Sprint 2)
 
 ## Sprint 1 Use
 
@@ -48,6 +48,46 @@ Before accepting AI-assisted work, I reviewed it and made changes:
 - The first architecture draft was too complicated, so I asked for a simpler version that matched the example.
 - I compared the documents with my instructor's example repository and read through them to make sure they made sense and matched my project.
 
-## Engineering Responsibility
+## Sprint 2 Use: AI Implementation Review
 
-The final project definition, requirements, architecture choices, commits, and submitted repository evidence are my responsibility.
+This section is the Sprint 2 AI implementation review for the feature slice (logging and listing shark sightings).
+
+### AI Implementation Assistance
+
+I used **Claude (chat)** and **Claude Code** during Sprint 2. AI helped me:
+
+- Write the sighting routes and validation in `sightings.py`.
+- Write the sighting form and list templates in `templates/sightings/`.
+- Write the automated tests in `tests/test_sightings.py`.
+- Fix gaps the tests found, such as dates without a four-digit year.
+
+### AI Engineering Review
+
+I did not review the AI's code line by line. I gave it a general look over, because there was a lot of code and I did not fully understand all of it yet. Instead of editing the code by hand, I asked Claude to make the changes I wanted.
+
+I relied mainly on the tests and on using the app myself to judge whether the code worked. When I found a problem, I had the AI write a test for it first, confirmed the test failed, and then had it change the code until the test passed.
+
+The main change I asked for: one of the AI's first tests allowed numbers written in scientific notation (like `1e5`) for the estimated length. I did not want that, so I had the AI change the test to reject it and then update the code to match.
+
+### Accepted Suggestion
+
+I accepted most of the tests the AI generated at first, along with its structure for the form: checking each field on the server and showing the form again with error messages instead of saving bad data. These matched the requirement that an invalid sighting must never be saved.
+
+### Rejected / Postponed Suggestion
+
+Claude wanted to add many more test cases on top of the ones we already had. I said no for now. The slice does not need every possible case covered yet, and the list of cases was going to keep growing. I chose to keep the tests focused on the main normal and error cases, and to record the remaining edge cases in [manual verification](manual-verification.md) to handle in a later sprint.
+
+Also postponed from Sprint 1: AI pointed out that the schema stores a single maximum length instead of a range, and that there is no zones table for the map yet. These are planned for a later sprint.
+
+### Manual Verification After AI Review
+
+After making the AI's changes, I:
+
+- Ran the automated tests with `python -m pytest -v` (13 passed).
+- Re-ran the manual checks in [manual verification](manual-verification.md): viewing the list, adding a valid sighting, submitting a blank location, a bad date, and `1e5` as the length, and checking that data stayed after a restart. All of these behaved as expected.
+
+The manual checks also found issues the tests did not cover (dates like `0026-08-01` and `2026-45-90` are accepted, and a location of only numbers is accepted). These are recorded for a later sprint.
+
+### Engineering Responsibility Statement
+
+AI helped write the code and tests for this slice, but I decided what the feature should do, which suggestions to accept or reject, and when the slice was ready to merge. I checked the result through automated tests and my own manual testing. Because I did not review every line of the AI's code, I know I need to keep learning how it works so I can explain and maintain it. The final code, documentation, commits, and submitted repository are my responsibility.

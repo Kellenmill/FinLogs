@@ -32,13 +32,15 @@ Do not add new frameworks, ORMs, or front-end build tools unless explicitly requ
 
 ## Repository Layout
 
-* `app.py` — Flask app factory (`create_app`)
-* `db.py` — SQLite connection helpers and the `init-db` command
-* `schema.sql` — table definitions (`species`, `sightings`)
-* `seed.sql` — starter species and sighting data
-* `instance/shark_data.db` — local database (generated, not committed)
+* `src/app.py` — Flask app factory (`create_app`)
+* `src/db.py` — SQLite connection helpers and the `init-db` command
+* `src/sightings.py` — sighting routes and validation
+* `src/schema.sql` — table definitions (`species`, `sightings`)
+* `src/seed.sql` — starter species and sighting data
+* `src/instance/shark_data.db` — local database (generated, not committed)
+* `src/templates/` — Jinja page templates; `src/static/` for CSS and JavaScript (not created yet)
+* `tests/` — pytest tests; `pytest.ini` adds `src/` to the import path
 * `docs/` — project documents
-* `templates/` and `static/` — standard Flask folders for pages, CSS, and JavaScript (not created yet)
 
 Follow the standard Flask layout when adding pages and static files.
 
@@ -84,7 +86,7 @@ Do not introduce a multi-agent workflow unless explicitly requested.
 
 ## Database
 
-* `flask --app app init-db` **drops and recreates all tables**, which deletes every sighting. Ask before running it.
+* `flask --app src/app init-db` **drops and recreates all tables**, which deletes every sighting. Ask before running it.
 * Changes to tables go in `schema.sql`, and matching starter data goes in `seed.sql`.
 * Keep foreign keys enabled (`PRAGMA foreign_keys = ON` in `db.py`).
 * Use parameterized queries (`?` placeholders). Never build SQL by joining strings with user input.
@@ -142,7 +144,7 @@ Do not claim that a command, test, feature, dependency, or configuration exists 
 
 There are no automated tests yet. After making changes, verify what is possible, such as:
 
-* The app starts: `flask --app app run`
+* The app starts: `flask --app src/app run`
 * The database builds without errors from `schema.sql` and `seed.sql` (only with permission, since it resets data)
 * Changed pages load and behave as expected in the browser
 * Tests, once they exist
