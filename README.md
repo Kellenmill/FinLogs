@@ -53,7 +53,7 @@ python -m pytest -v
 - `/sightings/` shows a table of all recorded sightings, newest date first, including the starter sightings from `seed.sql`.
 - The **Add a sighting** link opens a form with species, date, location, estimated length, observer, and notes. Species, date, and location are required.
 - Submitting a valid sighting saves it and returns to the sightings list, where the new sighting appears.
-- Submitting an invalid sighting (missing location, a date not in `YYYY-MM-DD` format, or a length that is not a plain number such as `1e5`) does not save anything. The browser or the form shows an error message explaining what to fix.
+- Submitting an invalid sighting (missing location, a date not in `YYYY-MM-DD` format, an impossible date such as `2026-02-30` or a future date, or a length that is not a plain number such as `1e5`) does not save anything. The browser or the form shows an error message explaining what to fix.
 - Sightings stay saved after the app is stopped and started again.
 
 ## Intentionally Deferred Features
@@ -69,7 +69,9 @@ These are part of the project plan but are not in the Sprint 2 prototype:
 
 Sprint 1 is complete. It defined the project vision, requirements, architecture, and AI-use records, and added starter code for the Flask app and SQLite database.
 
-Sprint 2 is complete. It added the sighting form and sightings list, server-side validation, and automated tests (13 passing), along with manual verification and an AI implementation review (in [AI usage](docs/ai-usage.md)). See [Sprint status](docs/sprint-status.md) for details.
+Sprint 2 is complete. It added the sighting form and sightings list, server-side validation, and automated tests (13 passing), along with manual verification and an AI implementation review (in [AI usage](docs/ai-usage.md)).
+
+Sprint 3 is in progress. The sighting form now rejects impossible dates (dates that don't exist, dates before 1900, and future dates), with a new automated test for it. There is still more to go to finish the sighting form. See [Sprint status](docs/sprint-status.md) for the test command, results, and next step.
 
 ## Project Documents
 
