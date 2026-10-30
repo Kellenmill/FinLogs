@@ -1,12 +1,23 @@
 """Sighting routes: list sightings and add a new one (basic first version)."""
 
 import re
+from datetime import date
 
 from flask import Blueprint, redirect, render_template, request, url_for
 
 from db import get_db
 
 bp = Blueprint("sightings", __name__, url_prefix="/sightings")
+
+
+def is_real_sighting_date(text):
+    """Return True if a YYYY-MM-DD string is a real date from 1900 to today."""
+    try:
+        sighting_date = date.fromisoformat(text)
+    except ValueError:
+        # Not a real calendar date, such as 2026-45-90 or 2026-02-30
+        return False
+    return date(1900, 1, 1) <= sighting_date <= date.today()
 
 
 @bp.route("/")
@@ -48,6 +59,10 @@ def new_sighting():
             errors.append("Date is required.")
         elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", sighting_date):
             errors.append("Date must be in YYYY-MM-DD format.")
+        elif not is_real_sighting_date(sighting_date):
+            errors.append(
+                "Date must be a real calendar date from 1900 to today."
+            )
         if not location:
             errors.append("Location is required.")
         if est_length_m:
