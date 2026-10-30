@@ -91,3 +91,11 @@ The manual checks also found issues the tests did not cover (dates like `0026-08
 ### Engineering Responsibility Statement
 
 AI helped write the code and tests for this slice, but I decided what the feature should do, which suggestions to accept or reject, and when the slice was ready to merge. I checked the result through automated tests and my own manual testing. Because I did not review every line of the AI's code, I know I need to keep learning how it works so I can explain and maintain it. The final code, documentation, commits, and submitted repository are my responsibility.
+
+## Sprint 3 Use: Mid-Sprint Checkpoint
+
+**What AI contributed:** Claude Code wrote the date check in `src/sightings.py` and the tests for it in `tests/test_sightings.py`.
+
+**Decision:** Claude suggested two tests: one for impossible dates and one for a real leap day (`2024-02-29`). I accepted the impossible-date test. I rejected the leap-day test because I didn't think it was necessary yet, and I removed it.
+
+**How I verified it:** I went to the app and manually tried logging invalid dates. At first they still saved. The cause was an old Flask server that was still running the code from before the change. After I stopped it and restarted the app, the invalid dates were rejected with the new error message. I also ran the automated tests with `python -m pytest -v`.
