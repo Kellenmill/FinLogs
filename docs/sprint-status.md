@@ -2,7 +2,54 @@
 
 ## Current Sprint
 
-Sprint 2 is in progress.
+Sprint 3 is in progress.
+
+## Sprint 3 Mid-Sprint Checkpoint
+
+### Requirement change
+
+The sighting date acceptance criterion in `docs/requirements.md` (section 3, Logging a sighting) was revised. Before, a date could be fake as long as it followed the `YYYY-MM-DD` format, such as `0026-08-01` or `2026-45-90`. Sprint 2 manual verification found this problem. Now the date must also be a real calendar date from 1900 to today.
+
+### Current progress
+
+- `src/sightings.py` has a new `is_real_sighting_date()` check. It rejects dates that don't exist (like `2026-45-90` or `2026-02-30`), dates before 1900, and future dates. The form shows "Date must be a real calendar date from 1900 to today." and saves nothing.
+- `tests/test_sightings.py` has a new test, `test_impossible_date_shows_error_and_saves_nothing`.
+
+### Test command
+
+Run from the main project folder:
+
+```bash
+python -m pytest -v
+```
+
+### What the test checks
+
+The test submits the form with `0026-08-01`, `2026-45-90`, `2026-02-30`, and tomorrow's date. For each one, it checks that the form comes back (status 200, not a redirect), that the new error message is shown, and that the number of sightings doesn't change.
+
+### Observed result
+
+```text
+14 passed, 6 subtests passed in 1.15s
+```
+
+I also tested it by hand in the browser. At first, invalid dates were still saved because an old Flask server was still running. After I stopped it and restarted the app, invalid dates were rejected with the new error message.
+
+### What the evidence establishes
+
+The newly added date check works as intended: impossible, pre-1900, and future dates are rejected and nothing is saved. It does not prove that the sighting form is fully finished.
+
+### Incomplete work
+
+- Adding the rest of the code and tests needed to finish the sighting form, such as editing and deleting sightings.
+- A location made up of only numbers is still accepted.
+- Species search, species pages, and the map are not built yet.
+
+### Next step
+
+Make sure a location entered is a real location (starting with rejecting locations that are only numbers).
+
+## Sprint 2 Record
 
 ## Established This Sprint
 
