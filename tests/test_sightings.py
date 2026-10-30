@@ -3,6 +3,7 @@
 import os
 import tempfile
 import unittest
+from datetime import date, timedelta
 
 from app import create_app
 from db import get_db, init_db
@@ -148,6 +149,22 @@ class SightingFormTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(
                     b"Date must be in YYYY-MM-DD format.", response.data
+                )
+                self.assertEqual(self.count_sightings(), before)
+
+    def test_impossible_date_shows_error_and_saves_nothing(self):
+        # These match YYYY-MM-DD but are not real sighting dates
+        tomorrow = (date.today() + timedelta(days=1)).isoformat()
+        for bad_date in ("0026-08-01", "2026-45-90", "2026-02-30", tomorrow):
+            with self.subTest(sighting_date=bad_date):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(sighting_date=bad_date)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    b"Date must be a real calendar date from 1900 to today.",
+                    response.data,
                 )
                 self.assertEqual(self.count_sightings(), before)
 
