@@ -83,7 +83,7 @@ The app should track:
 
 ## Testing and Verification Intent
 
-A formal testing framework is not required yet. These behaviors will be checked by hand in the browser and by looking at the database, with automated tests added in a later sprint.
+These behaviors are checked by hand in the browser and by looking at the database. Logging a sighting is also covered by automated tests in `tests/test_sightings.py`.
 
 ### 1. Searching the species list
 
@@ -105,8 +105,8 @@ A formal testing framework is not required yet. These behaviors will be checked 
 
 - **What should happen:** Submitting the sighting form saves a new sighting linked to a species.
 - **Normal case:** A form with a species, date, and location (plus optional length, observer, and notes) is submitted.
-- **Error case:** The date or location is left blank.
-- **Expected result:** A complete form saves the sighting and it appears in the sightings list. An incomplete form shows an error message and saves nothing.
+- **Error case:** The date or location is left blank, or the date is not a real sighting date. *(Revised in Sprint 3.)* Before, a date could be fake as long as it followed the `YYYY-MM-DD` format. Now it must also be a real calendar date from 1900 to today. Examples of dates that are now rejected: `0026-08-01` (before 1900), `2026-45-90` (no month 45), `2026-02-30` (no February 30), and any future date.
+- **Expected result:** A complete form saves the sighting to the database and sends the user back to the sightings list, where it appears. An incomplete form, or one with an impossible date, shows a message telling the user how to fix it and saves nothing. For an impossible date, the message is "Date must be a real calendar date from 1900 to today."
 - **Evidence:** The new sighting appears in the sightings list and as a new row in the `sightings` table; after a failed submission, the row count in the table is unchanged.
 
 ## Out of scope
