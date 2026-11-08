@@ -7,13 +7,33 @@ from datetime import date, timedelta
 
 from app import create_app
 from db import get_db, init_db
+from geocoder import GeocoderUnavailable
+
+# Places the fake lookup knows about, so tests never use the internet
+KNOWN_PLACES = {
+    "Monterey Bay, California": (36.8, -121.9),
+    "Isla Guadalupe": (29.0, -118.3),
+    "St. John's, Newfoundland": (47.6, -52.7),
+}
+
+
+def fake_lookup(name):
+    return KNOWN_PLACES.get(name)
+
+
+def unreachable_lookup(name):
+    raise GeocoderUnavailable("no network")
 
 
 class SightingFormTests(unittest.TestCase):
     def setUp(self):
         # Use a throwaway database file so tests never touch instance/shark_data.db
         self.db_fd, self.db_path = tempfile.mkstemp()
-        self.app = create_app({"TESTING": True, "DATABASE": self.db_path})
+        self.app = create_app({
+            "TESTING": True,
+            "DATABASE": self.db_path,
+            "GEOCODER": fake_lookup,
+        })
         with self.app.app_context():
             init_db()
         self.client = self.app.test_client()
@@ -127,7 +147,7 @@ class SightingFormTests(unittest.TestCase):
         response = self.client.post(
             "/sightings/new", data=self.valid_form(est_length_m="big")
         )
-        self.assertIn(b"Estimated length must be a number.", response.data)
+        self.assertIn(b"Estimated length must be a number greater than 0.", response.data)
         self.assertEqual(self.count_sightings(), before)
 
     def test_scientific_notation_length_shows_error_and_saves_nothing(self):
@@ -135,8 +155,94 @@ class SightingFormTests(unittest.TestCase):
         response = self.client.post(
             "/sightings/new", data=self.valid_form(est_length_m="1e5")
         )
-        self.assertIn(b"Estimated length must be a number.", response.data)
+        self.assertIn(b"Estimated length must be a number greater than 0.", response.data)
         self.assertEqual(self.count_sightings(), before)
+
+    def test_zero_or_negative_length_shows_error_and_saves_nothing(self):
+        for bad_length in ("0", "0.0", ".0", "000", "-2", "-0.5"):
+            with self.subTest(est_length_m=bad_length):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(est_length_m=bad_length)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    b"Estimated length must be a number greater than 0.",
+                    response.data,
+                )
+                self.assertEqual(self.count_sightings(), before)
+
+    def test_named_and_coordinate_locations_are_saved(self):
+        for good_location in ("Monterey Bay, California", "Isla Guadalupe",
+                              "St. John's, Newfoundland", "36.8, -121.9",
+                              "-33.9,18.4", "90, 180"):
+            with self.subTest(location=good_location):
+                before = self.count_sightings()
+                self.client.post(
+                    "/sightings/new", data=self.valid_form(location=good_location)
+                )
+                self.assertEqual(self.count_sightings(), before + 1)
+
+    def test_junk_location_shows_error_and_saves_nothing(self):
+        for bad_location in ("12345", "!!!", "x", "36.8", "@@ beach ##",
+                             "36.8 -121.9"):
+            with self.subTest(location=bad_location):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(location=bad_location)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"Location must be a place name", response.data)
+                self.assertEqual(self.count_sightings(), before)
+
+    def test_made_up_place_shows_error_and_saves_nothing(self):
+        before = self.count_sightings()
+        response = self.client.post(
+            "/sightings/new", data=self.valid_form(location="Not a Real Place")
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Location not found.", response.data)
+        self.assertEqual(self.count_sightings(), before)
+
+    def test_lookup_outage_shows_error_and_saves_nothing(self):
+        self.app.config["GEOCODER"] = unreachable_lookup
+        before = self.count_sightings()
+        response = self.client.post("/sightings/new", data=self.valid_form())
+        self.assertIn(b"Couldn&#39;t check the location right now.", response.data)
+        self.assertEqual(self.count_sightings(), before)
+
+    def test_coordinates_skip_the_place_lookup(self):
+        self.app.config["GEOCODER"] = unreachable_lookup
+        before = self.count_sightings()
+        self.client.post("/sightings/new", data=self.valid_form(location="36.8, -121.9"))
+        self.assertEqual(self.count_sightings(), before + 1)
+
+    def latest_coordinates(self):
+        with self.app.app_context():
+            row = get_db().execute(
+                "SELECT latitude, longitude FROM sightings"
+                " ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        return row["latitude"], row["longitude"]
+
+    def test_place_name_saves_looked_up_coordinates(self):
+        self.client.post("/sightings/new", data=self.valid_form())
+        self.assertEqual(self.latest_coordinates(), (36.8, -121.9))
+
+    def test_typed_coordinates_are_saved(self):
+        self.client.post("/sightings/new", data=self.valid_form(location="-33.9, 18.4"))
+        self.assertEqual(self.latest_coordinates(), (-33.9, 18.4))
+
+    def test_out_of_range_coordinates_show_error_and_save_nothing(self):
+        for bad_location in ("91, 0", "-90.5, 10", "45, 181", "0, -200"):
+            with self.subTest(location=bad_location):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(location=bad_location)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"Coordinates must have a latitude", response.data)
+                self.assertEqual(self.count_sightings(), before)
 
     def test_date_without_four_digit_year_saves_nothing(self):
         # Date inputs in some browsers allow years longer than 4 digits

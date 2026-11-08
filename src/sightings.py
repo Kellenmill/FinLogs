@@ -3,9 +3,11 @@
 import re
 from datetime import date
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from flask import (Blueprint, current_app, redirect, render_template,
+                   request, url_for)
 
 from db import get_db
+from geocoder import GeocoderUnavailable, lookup_place
 
 bp = Blueprint("sightings", __name__, url_prefix="/sightings")
 
@@ -18,6 +20,30 @@ def is_real_sighting_date(text):
         # Not a real calendar date, such as 2026-45-90 or 2026-02-30
         return False
     return date(1900, 1, 1) <= sighting_date <= date.today()
+
+
+COORDINATES = re.compile(r"(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)")
+PLACE_NAME = re.compile(r"[^\W_][\w\s,.'()/°-]*")
+
+
+def location_error(text):
+    """Return an error message for a location, or None if it looks real.
+
+    A location is either "lat, lon" coordinates, such as 36.8, -121.9,
+    or a place name with at least two letters, such as Monterey Bay.
+    """
+    match = COORDINATES.fullmatch(text)
+    if match:
+        lat, lon = float(match.group(1)), float(match.group(2))
+        if -90 <= lat <= 90 and -180 <= lon <= 180:
+            return None
+        return ("Coordinates must have a latitude from -90 to 90"
+                " and a longitude from -180 to 180.")
+    letters = sum(ch.isalpha() for ch in text)
+    if letters >= 2 and PLACE_NAME.fullmatch(text):
+        return None
+    return ("Location must be a place name (like Monterey Bay, California)"
+            " or coordinates (like 36.8, -121.9).")
 
 
 @bp.route("/")
@@ -48,6 +74,7 @@ def new_sighting():
         est_length_m = request.form.get("est_length_m", "").strip()
         observer = request.form.get("observer", "").strip()
         notes = request.form.get("notes", "").strip()
+        latitude = longitude = None
 
         if not species_id:
             errors.append("Species is required.")
@@ -65,18 +92,46 @@ def new_sighting():
             )
         if not location:
             errors.append("Location is required.")
+        elif location_error(location):
+            errors.append(location_error(location))
+        elif COORDINATES.fullmatch(location):
+            latitude, longitude = (
+                float(n) for n in COORDINATES.fullmatch(location).groups()
+            )
+        else:
+            # Make sure the place name is a real place. Tests swap in a
+            # fake lookup through the GEOCODER setting so they stay offline.
+            find_place = current_app.config.get("GEOCODER", lookup_place)
+            try:
+                place = find_place(location)
+                if place is None:
+                    errors.append(
+                        "Location not found. Check the spelling, or enter"
+                        " coordinates like 36.8, -121.9."
+                    )
+                else:
+                    latitude, longitude = place
+            except GeocoderUnavailable:
+                errors.append(
+                    "Couldn't check the location right now. Try again,"
+                    " or enter coordinates like 36.8, -121.9."
+                )
         if est_length_m:
-            if re.fullmatch(r"\d*\.?\d+", est_length_m):
+            if (re.fullmatch(r"\d*\.?\d+", est_length_m)
+                    and float(est_length_m) > 0):
                 est_length_m = float(est_length_m)
             else:
-                errors.append("Estimated length must be a number.")
+                errors.append(
+                    "Estimated length must be a number greater than 0."
+                )
 
         if not errors:
             db.execute(
                 "INSERT INTO sightings"
-                " (species_id, sighting_date, location, est_length_m, observer, notes)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
-                (species_id, sighting_date, location,
+                " (species_id, sighting_date, location, latitude, longitude,"
+                " est_length_m, observer, notes)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (species_id, sighting_date, location, latitude, longitude,
                  est_length_m or None, observer or None, notes or None),
             )
             db.commit()

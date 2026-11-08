@@ -27,12 +27,13 @@
   <p>
     <label for="location">Location</label>
     <input name="location" id="location"
+           title="A place name like Monterey Bay, California, or coordinates like 36.8, -121.9"
            value="{{ request.form.get('location', '') }}" required>
   </p>
   <p>
     <label for="est_length_m">Estimated length (m)</label>
-    <input type="text" inputmode="decimal" pattern="\d*\.?\d+"
-           title="Enter a length like 3 or 3.5"
+    <input type="text" inputmode="decimal" pattern="(?=.*[1-9])\d*\.?\d+"
+           title="Enter a number greater than 0, like 3 or 3.5"
            name="est_length_m" id="est_length_m"
            value="{{ request.form.get('est_length_m', '') }}">
   </p>
