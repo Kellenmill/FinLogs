@@ -107,7 +107,56 @@ These behaviors are checked by hand in the browser and by looking at the databas
 - **Normal case:** A form with a species, date, and location (plus optional length, observer, and notes) is submitted.
 - **Error case:** The date or location is left blank, or the date is not a real sighting date. *(Revised in Sprint 3.)* Before, a date could be fake as long as it followed the `YYYY-MM-DD` format. Now it must also be a real calendar date from 1900 to today. Examples of dates that are now rejected: `0026-08-01` (before 1900), `2026-45-90` (no month 45), `2026-02-30` (no February 30), and any future date.
 - **Expected result:** A complete form saves the sighting to the database and sends the user back to the sightings list, where it appears. An incomplete form, or one with an impossible date, shows a message telling the user how to fix it and saves nothing. For an impossible date, the message is "Date must be a real calendar date from 1900 to today."
+- **Error case (Sprint 3):** The location is not a real place or valid coordinates, or the estimated length is 0 or less. See [Sprint 3 Improvement](#sprint-3-improvement-real-sighting-locations) below.
 - **Evidence:** The new sighting appears in the sightings list and as a new row in the `sightings` table; after a failed submission, the row count in the table is unchanged.
+
+## Sprint 3 Improvement: Real Sighting Locations
+
+### Updated requirement
+
+A sighting's location must be a real place. The user can enter it in one of two ways:
+
+- **A place name**, such as `Monterey Bay, California`. The app looks the name up with OpenStreetMap's Nominatim service and accepts it only if a match is found.
+- **Coordinates** written as `latitude, longitude`, such as `36.8, -121.9`. The latitude must be from -90 to 90 and the longitude from -180 to 180.
+
+For either kind of location, the app saves the latitude and longitude with the sighting.
+
+Before Sprint 3, the location only had to be filled in, so text like `12345` or `!!!` was saved. Sprint 2 manual verification found this problem, and the mid-sprint checkpoint named it as the next step.
+
+### Acceptance criterion
+
+A sighting is saved only if its location is a place name that OpenStreetMap finds, or coordinates in range. Otherwise the form is shown again with a message saying what to fix, and nothing is saved.
+
+### Observable behavior
+
+| User enters | What the user sees | Saved? |
+|---|---|---|
+| `Monterey Bay, California` | Sent back to the sightings list, with the new sighting shown | Yes, with the place's latitude and longitude |
+| `36.8, -121.9` | Sent back to the sightings list, with the new sighting shown | Yes, with those coordinates (no lookup needed) |
+| `12345`, `!!!`, `x`, or `36.8` | "Location must be a place name (like Monterey Bay, California) or coordinates (like 36.8, -121.9)." | No |
+| A made-up place, such as `Not a Real Place` | "Location not found. Check the spelling, or enter coordinates like 36.8, -121.9." | No |
+| `91, 0` or `45, 181` | "Coordinates must have a latitude from -90 to 90 and a longitude from -180 to 180." | No |
+| A place name while OpenStreetMap can't be reached | "Couldn't check the location right now. Try again, or enter coordinates like 36.8, -121.9." | No |
+
+### Related change from peer feedback: estimated length
+
+The peer review asked me to decide whether 0 is a valid length, and pointed out that the error for `-3` ("must be a number") was unclear. The criterion is now: **if an estimated length is entered, it must be a number greater than 0.** A shark cannot be 0 meters long, so 0 is not allowed. `0`, `0.0`, and negative numbers are rejected with "Estimated length must be a number greater than 0." and nothing is saved. Leaving the field blank is still allowed.
+
+### Implemented vs. deferred
+
+**Implemented in Sprint 3**
+
+- The location check for place names and coordinates described above, with automated tests.
+- Saving the latitude and longitude of each sighting (new `latitude` and `longitude` columns).
+- Estimated length must be greater than 0, with a clearer error message and a test.
+- Impossible dates are rejected (from the mid-sprint checkpoint).
+
+**Deferred**
+
+- Showing sightings on a map. The coordinates are saved, but there is no map yet.
+- Stricter place checking. OpenStreetMap accepts anything it recognizes, so some names that don't seem like real sighting places (such as a street or a business) are still accepted.
+- Checking that a location is in or near the ocean.
+- Editing and deleting sightings (planned next).
 
 ## Out of scope
 

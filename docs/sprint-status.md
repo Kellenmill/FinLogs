@@ -2,7 +2,75 @@
 
 ## Current Sprint
 
-Sprint 3 is in progress.
+Sprint 3 is complete. The next sprint starts with editing and deleting sightings.
+
+## Sprint 3 Final Record
+
+### Goal
+
+Finish the sighting form's validation so that only realistic sightings are saved. The main improvement is checking that a sighting's location is a real place. See [Requirements, Sprint 3 Improvement](requirements.md#sprint-3-improvement-real-sighting-locations).
+
+### Implementation completed
+
+- **Real dates** (from the checkpoint): `is_real_sighting_date()` rejects dates that don't exist, dates before 1900, and future dates.
+- **Real locations:** `location_error()` in `src/sightings.py` rejects text that isn't a place name or coordinates, such as `12345` or `!!!`. Coordinates must be in range (latitude -90 to 90, longitude -180 to 180). Place names are looked up with OpenStreetMap Nominatim through the new `src/geocoder.py`, and a place that isn't found is rejected. If the lookup can't be reached, the form says so and suggests entering coordinates.
+- **Coordinates saved:** `src/schema.sql` has new `latitude` and `longitude` columns, the route saves them for every new sighting, and the starter sightings in `src/seed.sql` include them.
+- **Length greater than 0** (peer feedback): `0`, `0.0`, and negative lengths are rejected with "Estimated length must be a number greater than 0."
+- **Restyle:** a shared `base.html` layout and `style.css` stylesheet for both pages. This changed the look, not the behavior.
+- **Tests:** new tests in `tests/test_sightings.py` for zero and negative lengths, good place names and coordinates, junk locations, made-up places, a lookup outage, coordinates skipping the lookup, saved latitude and longitude, and out-of-range coordinates. The tests use a fake lookup, so they don't need internet.
+
+### Test command
+
+Run from the main project folder:
+
+```bash
+python -m pytest -v
+```
+
+### Test result
+
+```text
+23 passed, 28 subtests passed in 1.77s
+```
+
+### Manual verification
+
+After rebuilding the database with `flask --app src/app init-db` (needed for the new columns), I tested the form in the browser:
+
+| Action | Expected result | Observed result | Pass? |
+|---|---|---|---|
+| Entered a length of `0` | Not saved; "Estimated length must be a number greater than 0." | Rejected with the error | Yes |
+| Entered a fake place name | Not saved; "Location not found..." | Rejected with the error | Yes |
+| Entered coordinates out of range | Not saved; "Coordinates must have a latitude from -90 to 90 and a longitude from -180 to 180." | Rejected with the error | Yes |
+| Entered valid coordinates | Saved and shown on the sightings list | Accepted and saved | Yes |
+
+### What the evidence establishes
+
+Invalid lengths, junk locations, made-up places, and out-of-range coordinates are rejected and nothing is saved, and valid coordinates and found place names are saved with their latitude and longitude. The automated tests check the place lookup with a fake service. The real OpenStreetMap service was only checked by hand, and it accepts some names that don't seem like real sighting places.
+
+### Peer-feedback status
+
+**Feedback received:** "Decide whether 0 is a valid length. Then either reject values ≤ 0 with a clear message, or check `is not None` instead of using `or` so that 0 is stored as entered. Add one test for whichever behavior you choose. Separately, a length of -3 is correctly rejected, but the message says 'must be a number.' A clearer message would help."
+
+**Status:** Fully addressed.
+
+**Owner response:** I decided that 0 is not a valid length. A shark cannot be 0 meters long, so it shouldn't be allowed. The form now rejects any length of 0 or less, and the message for both 0 and negative numbers is "Estimated length must be a number greater than 0." I added `test_zero_or_negative_length_shows_error_and_saves_nothing`, which tries `0`, `0.0`, `.0`, `000`, `-2`, and `-0.5`, and checks that each one shows the message and saves nothing. The browser check on the form was also updated so it doesn't allow 0.
+
+### Limitations and incomplete work
+
+- Sightings cannot be edited or deleted yet.
+- The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places are still accepted. I plan to refine this.
+- Logging a sighting with a place name needs internet. Coordinates work offline.
+- A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
+- Species search, species pages, and the map are not built yet. The saved coordinates are not shown anywhere yet.
+
+### Next step
+
+Add editing and deleting sightings, so the app supports full create, view, edit, and delete for sightings. Editing should reuse the same validation as the new sighting form.
+
+### Code path explanation
+
+The code path for saving a sighting's location is explained in [Architecture, Code Path](architecture.md#code-path-saving-a-sighting-location).
 
 ## Sprint 3 Mid-Sprint Checkpoint
 

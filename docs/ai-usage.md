@@ -7,7 +7,7 @@ This document records how AI was used while building the Shark Data project. AI 
 ## Tools Used
 
 - Claude (chat)
-- Claude Code (a small amount in Sprint 1, more in Sprint 2)
+- Claude Code (a small amount in Sprint 1, more in Sprints 2 and 3)
 
 ## Sprint 1 Use
 
@@ -99,3 +99,28 @@ AI helped write the code and tests for this slice, but I decided what the featur
 **Decision:** Claude suggested two tests: one for impossible dates and one for a real leap day (`2024-02-29`). I accepted the impossible-date test. I rejected the leap-day test because I didn't think it was necessary yet, and I removed it.
 
 **How I verified it:** I went to the app and manually tried logging invalid dates. At first they still saved. The cause was an old Flask server that was still running the code from before the change. After I stopped it and restarted the app, the invalid dates were rejected with the new error message. I also ran the automated tests with `python -m pytest -v`.
+
+## Sprint 3 Use: Consequential AI Contribution
+
+### What the AI recommended
+
+The mid-sprint checkpoint's next step was to make sure a location is a real location. I expected that to mean rejecting text like `12345`. Claude Code recommended going further. It suggested checking place names against OpenStreetMap's free Nominatim service, which says whether a place exists and gives back its latitude and longitude. It also suggested accepting typed coordinates without a lookup, and saving the latitude and longitude with every sighting.
+
+This was a consequential recommendation because it:
+
+- added the app's first outside service (`src/geocoder.py`), so logging a sighting with a place name now needs internet;
+- changed the database (new `latitude` and `longitude` columns), which means older databases have to be rebuilt with `init-db`;
+- changed what counts as a valid sighting.
+
+### How I reviewed it
+
+I did not review the code in `src/geocoder.py` or the new location checks line by line. I reviewed the recommendation by its results: I ran the automated tests and tried the form myself in the browser with good and bad locations to see whether it behaved the way I wanted. I did not check the rest separately, such as whether it added new dependencies or anything else.
+
+### Decision: accepted
+
+I accepted the recommendation as it was. I plan to refine it later. When I tested it, I could still enter some names that don't seem like real places, because OpenStreetMap recognizes a lot of names (such as streets and businesses) that aren't places where you would see a shark. This is listed as a known limitation in the README and as deferred work in the requirements.
+
+### How I verified it
+
+- I ran the automated tests with `python -m pytest -v`: **23 passed, 28 subtests passed in 1.77s.** The location tests cover place names, typed coordinates, junk input, made-up places, out-of-range coordinates, a lookup outage, and that the right latitude and longitude are saved.
+- I re-ran `flask --app src/app init-db` to add the new columns, then tested in the browser. A fake place name and out-of-range coordinates were rejected with the right messages, and valid coordinates were accepted and saved.
