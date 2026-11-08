@@ -67,7 +67,7 @@ The SQLite database file is `src/instance/shark_data.db`. It is not stored in gi
 Tables:
 
 - `species`: one row per shark species (common name, scientific name, family, habitat, max length, diet, conservation status). Read-only in Sprint 2.
-- `sightings`: one row per sighting (species, date, location, estimated length, observer, notes, created time). Each sighting links to one species with a foreign key.
+- `sightings`: one row per sighting (species, date, location, latitude and longitude, estimated length, observer, notes, created time). Each sighting links to one species with a foreign key.
 
 ## Interface / API Boundary
 

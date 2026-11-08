@@ -27,17 +27,18 @@ VALUES
 
 -- Sightings look up species_id by scientific name so they don't depend on id order
 INSERT INTO sightings
-    (species_id, sighting_date, location, est_length_m, observer, notes)
+    (species_id, sighting_date, location, latitude, longitude,
+     est_length_m, observer, notes)
 VALUES
     ((SELECT id FROM species WHERE scientific_name = 'Carcharodon carcharias'),
-     '2026-06-12', 'Farallon Islands, California', 4.5, 'J. Rivera',
+     '2026-06-12', 'Farallon Islands, California', 37.70, -123.00, 4.5, 'J. Rivera',
      'Observed breaching near a seal colony.'),
     ((SELECT id FROM species WHERE scientific_name = 'Rhincodon typus'),
-     '2026-04-03', 'Ningaloo Reef, Western Australia', 9.0, 'A. Chen',
+     '2026-04-03', 'Ningaloo Reef, Western Australia', -22.60, 113.70, 9.0, 'A. Chen',
      'Feeding at the surface; tour boat kept 3 m distance.'),
     ((SELECT id FROM species WHERE scientific_name = 'Sphyrna mokarran'),
-     '2026-02-21', 'Bimini, Bahamas', 3.2, 'M. Okafor',
+     '2026-02-21', 'Bimini, Bahamas', 25.73, -79.27, 3.2, 'M. Okafor',
      'Single individual patrolling sandy shallows.'),
     ((SELECT id FROM species WHERE scientific_name = 'Cetorhinus maximus'),
-     '2026-07-30', 'Cornwall, United Kingdom', 7.0, NULL,
+     '2026-07-30', 'Cornwall, United Kingdom', 50.27, -5.05, 7.0, NULL,
      'Slow surface feeding with mouth open.');

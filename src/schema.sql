@@ -22,6 +22,8 @@ CREATE TABLE sightings (
     species_id    INTEGER NOT NULL,
     sighting_date TEXT NOT NULL,  -- ISO date, e.g. 2026-07-14
     location      TEXT NOT NULL,
+    latitude      REAL,  -- from typed coordinates or the place lookup
+    longitude     REAL,
     est_length_m  REAL,
     observer      TEXT,
     notes         TEXT,
