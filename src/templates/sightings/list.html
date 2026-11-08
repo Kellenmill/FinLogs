@@ -1,25 +1,51 @@
-<!doctype html>
-<title>Sightings - Shark Data</title>
-<h1>Sightings</h1>
-<p><a href="{{ url_for('sightings.new_sighting') }}">Add a sighting</a></p>
+{% extends "base.html" %}
+{% block title %}Sightings{% endblock %}
 
-{% if sightings %}
-  <table>
-    <tr>
-      <th>Date</th><th>Species</th><th>Location</th>
-      <th>Est. length (m)</th><th>Observer</th><th>Notes</th>
-    </tr>
-    {% for s in sightings %}
-      <tr>
-        <td>{{ s.sighting_date }}</td>
-        <td>{{ s.common_name }}</td>
-        <td>{{ s.location }}</td>
-        <td>{{ s.est_length_m or '' }}</td>
-        <td>{{ s.observer or '' }}</td>
-        <td>{{ s.notes or '' }}</td>
-      </tr>
-    {% endfor %}
-  </table>
-{% else %}
-  <p>No sightings yet.</p>
-{% endif %}
+{% block hero %}
+  <div class="hero-row">
+    <div>
+      <h1>Sightings</h1>
+      <p class="hero-sub">Every recorded shark sighting, newest first.</p>
+    </div>
+    <a class="button button-light" href="{{ url_for('sightings.new_sighting') }}">+ Add a sighting</a>
+  </div>
+{% endblock %}
+
+{% block content %}
+  {% if sightings %}
+    <div class="card">
+      <div class="card-header">
+        <h2>All sightings</h2>
+        <span class="badge">{{ sightings|length }} total</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Species</th><th>Location</th>
+              <th class="num">Est. length (m)</th><th>Observer</th><th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sightings %}
+              <tr>
+                <td class="nowrap">{{ s.sighting_date }}</td>
+                <td><span class="species-tag">{{ s.common_name }}</span></td>
+                <td>{{ s.location }}</td>
+                <td class="num">{{ s.est_length_m or '' }}</td>
+                <td>{{ s.observer or '' }}</td>
+                <td class="notes">{{ s.notes or '' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card empty-state">
+      <h2>No sightings yet.</h2>
+      <p>Be the first to record a shark sighting.</p>
+      <a class="button" href="{{ url_for('sightings.new_sighting') }}">Add a sighting</a>
+    </div>
+  {% endif %}
+{% endblock %}

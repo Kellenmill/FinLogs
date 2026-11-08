@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - Shark Data</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('sightings.list_sightings') }}">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 24c4-1 8-6 11-15 1-3 3-4 4-2 2 5 4 11 9 17z" fill="currentColor"/>
+          <path d="M2 27c3 0 4-1.5 7-1.5S13 27 16 27s4-1.5 7-1.5 4 1.5 7 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Shark Data</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="{{ url_for('sightings.list_sightings') }}"
+           {% if request.endpoint == 'sightings.list_sightings' %}aria-current="page"{% endif %}>Sightings</a>
+        <a href="{{ url_for('sightings.new_sighting') }}"
+           {% if request.endpoint == 'sightings.new_sighting' %}aria-current="page"{% endif %}>Add sighting</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      {% block hero %}{% endblock %}
+    </div>
+    <svg class="hero-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30c120 20 240 30 360 20S600 10 720 10s240 30 360 35 240-5 360-20v55H0z"/>
+    </svg>
+  </section>
+
+  <main class="container page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Shark Data &middot; A CIT 381 project for shark researchers
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,52 +1,71 @@
-<!doctype html>
-<title>New Sighting - Shark Data</title>
-<h1>New Sighting</h1>
+{% extends "base.html" %}
+{% block title %}New Sighting{% endblock %}
 
-{% for error in errors %}
-  <p class="error">{{ error }}</p>
-{% endfor %}
+{% block hero %}
+  <a class="back-link" href="{{ url_for('sightings.list_sightings') }}">&larr; Back to sightings</a>
+  <h1>New Sighting</h1>
+  <p class="hero-sub">Record where and when a shark was seen.</p>
+{% endblock %}
 
-<form method="post">
-  <p>
-    <label for="species_id">Species</label>
-    <select name="species_id" id="species_id" required>
-      <option value="">-- choose a species --</option>
-      {% for sp in species %}
-        <option value="{{ sp.id }}"
-          {% if request.form.get('species_id') == sp.id|string %}selected{% endif %}>
-          {{ sp.common_name }}
-        </option>
-      {% endfor %}
-    </select>
-  </p>
-  <p>
-    <label for="sighting_date">Date</label>
-    <input type="date" name="sighting_date" id="sighting_date"
-           value="{{ request.form.get('sighting_date', '') }}" required>
-  </p>
-  <p>
-    <label for="location">Location</label>
-    <input name="location" id="location"
-           title="A place name like Monterey Bay, California, or coordinates like 36.8, -121.9"
-           value="{{ request.form.get('location', '') }}" required>
-  </p>
-  <p>
-    <label for="est_length_m">Estimated length (m)</label>
-    <input type="text" inputmode="decimal" pattern="(?=.*[1-9])\d*\.?\d+"
-           title="Enter a number greater than 0, like 3 or 3.5"
-           name="est_length_m" id="est_length_m"
-           value="{{ request.form.get('est_length_m', '') }}">
-  </p>
-  <p>
-    <label for="observer">Observer</label>
-    <input name="observer" id="observer"
-           value="{{ request.form.get('observer', '') }}">
-  </p>
-  <p>
-    <label for="notes">Notes</label><br>
-    <textarea name="notes" id="notes">{{ request.form.get('notes', '') }}</textarea>
-  </p>
-  <p><input type="submit" value="Save sighting"></p>
-</form>
+{% block content %}
+  <div class="card form-card">
+    {% if errors %}
+      <div class="alert" role="alert">
+        <strong>Please fix the following:</strong>
+        {% for error in errors %}
+          <p class="error">{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
 
-<p><a href="{{ url_for('sightings.list_sightings') }}">Back to sightings</a></p>
+    <form method="post" class="form-grid">
+      <div class="field">
+        <label for="species_id">Species <span class="req">*</span></label>
+        <select name="species_id" id="species_id" required>
+          <option value="">-- choose a species --</option>
+          {% for sp in species %}
+            <option value="{{ sp.id }}"
+              {% if request.form.get('species_id') == sp.id|string %}selected{% endif %}>
+              {{ sp.common_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sighting_date">Date <span class="req">*</span></label>
+        <input type="date" name="sighting_date" id="sighting_date"
+               value="{{ request.form.get('sighting_date', '') }}" required>
+      </div>
+      <div class="field field-wide">
+        <label for="location">Location <span class="req">*</span></label>
+        <input name="location" id="location"
+               title="A place name like Monterey Bay, California, or coordinates like 36.8, -121.9"
+               placeholder="Monterey Bay, California  or  36.8, -121.9"
+               value="{{ request.form.get('location', '') }}" required>
+        <small class="hint">A place name or latitude, longitude coordinates.</small>
+      </div>
+      <div class="field">
+        <label for="est_length_m">Estimated length (m)</label>
+        <input type="text" inputmode="decimal" pattern="(?=.*[1-9])\d*\.?\d+"
+               title="Enter a number greater than 0, like 3 or 3.5"
+               placeholder="e.g. 3.5"
+               name="est_length_m" id="est_length_m"
+               value="{{ request.form.get('est_length_m', '') }}">
+      </div>
+      <div class="field">
+        <label for="observer">Observer</label>
+        <input name="observer" id="observer" placeholder="Your name"
+               value="{{ request.form.get('observer', '') }}">
+      </div>
+      <div class="field field-wide">
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes" rows="4"
+                  placeholder="Behavior, conditions, anything notable">{{ request.form.get('notes', '') }}</textarea>
+      </div>
+      <div class="form-actions field-wide">
+        <a class="button button-ghost" href="{{ url_for('sightings.list_sightings') }}">Cancel</a>
+        <input class="button" type="submit" value="Save sighting">
+      </div>
+    </form>
+  </div>
+{% endblock %}
