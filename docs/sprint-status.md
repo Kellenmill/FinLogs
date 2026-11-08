@@ -19,34 +19,69 @@ Finish the sighting form's validation so that only realistic sightings are saved
 - **Restyle:** a shared `base.html` layout and `style.css` stylesheet for both pages. This changed the look, not the behavior.
 - **Tests:** new tests in `tests/test_sightings.py` for zero and negative lengths, good place names and coordinates, junk locations, made-up places, a lookup outage, coordinates skipping the lookup, saved latitude and longitude, and out-of-range coordinates. The tests use a fake lookup, so they don't need internet.
 
-### Test command
+### Verification
 
-Run from the main project folder:
+#### 1. Automated tests
+
+**Behavior checked:** The sighting form only saves a sighting when the length is greater than 0 (or blank), the location is a found place name or in-range coordinates, and the date is real. Invalid input shows the right error and saves nothing, and valid input saves the right latitude and longitude.
+
+**Command** (run from the main project folder):
 
 ```bash
 python -m pytest -v
 ```
 
-### Test result
+**Expected result:** All tests pass, including the new Sprint 3 tests:
+
+- `test_zero_or_negative_length_shows_error_and_saves_nothing`
+- `test_named_and_coordinate_locations_are_saved`
+- `test_junk_location_shows_error_and_saves_nothing`
+- `test_made_up_place_shows_error_and_saves_nothing`
+- `test_lookup_outage_shows_error_and_saves_nothing`
+- `test_coordinates_skip_the_place_lookup`
+- `test_place_name_saves_looked_up_coordinates`
+- `test_typed_coordinates_are_saved`
+- `test_out_of_range_coordinates_show_error_and_save_nothing`
+
+**Observed result:**
 
 ```text
 23 passed, 28 subtests passed in 1.77s
 ```
 
-### Manual verification
+**Limitation:** The tests replace OpenStreetMap with a fake lookup that only knows three places, so they never talk to the real service. They prove the form handles "found", "not found", and "service down" correctly, but not that the real Nominatim service gives good answers.
 
-After rebuilding the database with `flask --app src/app init-db` (needed for the new columns), I tested the form in the browser:
+#### 2. Integration evidence
 
-| Action | Expected result | Observed result | Pass? |
-|---|---|---|---|
-| Entered a length of `0` | Not saved; "Estimated length must be a number greater than 0." | Rejected with the error | Yes |
-| Entered a fake place name | Not saved; "Location not found..." | Rejected with the error | Yes |
-| Entered coordinates out of range | Not saved; "Coordinates must have a latitude from -90 to 90 and a longitude from -180 to 180." | Rejected with the error | Yes |
-| Entered valid coordinates | Saved and shown on the sightings list | Accepted and saved | Yes |
+**Behavior checked:** The connected parts work together: the Flask route, the validation in `sightings.py`, the place lookup boundary, the SQLite database, and the sightings list page.
+
+**How:** The automated tests are also integration checks. Each test sends a real form submission through Flask's test client to `POST /sightings/new`, which runs the full route against a fresh SQLite database built from `schema.sql` and `seed.sql`. The tests then read the database to check the row count and the saved `latitude` and `longitude`. In the browser, the same path ran with the real OpenStreetMap service and the real database.
+
+**Expected result:** A valid sighting goes from the form, through validation and the lookup, into the `sightings` table with coordinates, and then shows on `/sightings/`. An invalid sighting stops at validation and the table doesn't change.
+
+**Observed result:** The tests confirmed the saved coordinates and unchanged row counts. In the browser, the valid coordinates sighting was saved and shown on the list, and rejected sightings didn't appear.
+
+**Limitation:** The browser check only reached the real OpenStreetMap service with a fake place name (the "not found" path). A real place name being found and saved with its looked-up coordinates was only checked by the automated tests with the fake lookup.
+
+#### 3. Manual verification
+
+**Setup:** Rebuilt the database with `flask --app src/app init-db` (needed for the new `latitude` and `longitude` columns), started the app with `flask --app src/app run`, and opened <http://localhost:5000/sightings/new>.
+
+| Behavior checked | Action | Expected result | Observed result | Pass? |
+|---|---|---|---|---|
+| Length must be greater than 0 | Entered a length of `0` | Not saved; "Estimated length must be a number greater than 0." | Rejected with the error | Yes |
+| Place name must be real | Entered a fake place name | Not saved; "Location not found..." | Rejected with the error | Yes |
+| Coordinates must be in range | Entered coordinates out of range | Not saved; "Coordinates must have a latitude from -90 to 90 and a longitude from -180 to 180." | Rejected with the error | Yes |
+| Valid coordinates are saved | Entered valid coordinates | Saved and shown on the sightings list | Accepted and saved | Yes |
+
+**Limitations:**
+
+- I did not manually test a negative length, a real place name, or what happens when there is no internet. Those are only covered by the automated tests.
+- The real place lookup accepts some names that don't seem like real places, so "found by OpenStreetMap" doesn't always mean "a real place where a shark could be seen."
 
 ### What the evidence establishes
 
-Invalid lengths, junk locations, made-up places, and out-of-range coordinates are rejected and nothing is saved, and valid coordinates and found place names are saved with their latitude and longitude. The automated tests check the place lookup with a fake service. The real OpenStreetMap service was only checked by hand, and it accepts some names that don't seem like real sighting places.
+Invalid lengths, junk locations, made-up places, and out-of-range coordinates are rejected and nothing is saved, and valid coordinates and found place names are saved with their latitude and longitude. The improvement works with the rest of the app: a sighting goes from the form through validation into the database and onto the list. What is less proven is how well the real OpenStreetMap lookup decides what counts as a real place.
 
 ### Peer-feedback status
 
