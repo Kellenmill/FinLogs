@@ -124,3 +124,25 @@ I accepted the recommendation as it was. I plan to refine it later. When I teste
 
 - I ran the automated tests with `python -m pytest -v`: **23 passed, 28 subtests passed in 1.77s.** The location tests cover place names, typed coordinates, junk input, made-up places, out-of-range coordinates, a lookup outage, and that the right latitude and longitude are saved.
 - I re-ran `flask --app src/app init-db` to add the new columns, then tested in the browser. A fake place name and out-of-range coordinates were rejected with the right messages, and valid coordinates were accepted and saved.
+
+## Sprint 4 Use: Consequential AI Contribution
+
+### What the AI suggested
+
+Claude Code helped generate tests for gaps in my testing, and then helped debug a bug that came up from those tests. One of the new tests found that `lookup_place()` in `src/geocoder.py` crashed when the lookup service sent back a result with no coordinates.
+
+### Why it mattered
+
+The tests covered parts of the code that could affect the user. The bug made the lookup crash, so the user would see an error page instead of the "Couldn't check the location right now" message. Fixing it made my app more reliable.
+
+### Decision: accepted
+
+I reviewed and then accepted the tests and the bug fix that Claude recommended. The fix turns a result with no coordinates into a `GeocoderUnavailable` error, which the form already handles.
+
+### Risks and assumptions
+
+I couldn't be sure AI-written tests checked the right thing, so I checked some of them by hand. The fact that one test failed showed they weren't just written to pass.
+
+### How I verified it
+
+The tests revealed a bug, and the fix Claude proposed fixed it. I ran `python -m pytest`: before the fix, 36 of 37 tests passed, and after the fix, all 37 passed. I also manually verified some of the tests myself, for the ones I knew how to check.

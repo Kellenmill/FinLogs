@@ -2,7 +2,66 @@
 
 ## Current Sprint
 
-Sprint 3 is complete. The next sprint starts with editing and deleting sightings.
+Sprint 4 is complete. Editing and deleting sightings are still not built.
+
+## Sprint 4 Record
+
+### Engineering concern investigated
+
+Gaps in my test cases and more checking of failure paths.
+
+### Baseline evidence
+
+Before any changes, there were 23 tests in `tests/test_sightings.py`. Some edge cases were already tested, such as `test_date_without_four_digit_year_saves_nothing` and `test_out_of_range_coordinates_show_error_and_save_nothing`. I was still missing some edge case tests, error handling tests, and boundary tests. For example, there was no test that today and 1900-01-01 are accepted, and no test that 1899-12-31 is rejected. The real place lookup in `src/geocoder.py` was never run by any test, because every test used a fake lookup.
+
+### Requirements verified
+
+The requirements did not change, so `docs/requirements.md` was not edited. The new tests and the fix verify these existing requirements:
+
+- [Testing and Verification Intent, 3. Logging a sighting](requirements.md#3-logging-a-sighting) (dates from 1900 to today).
+- [Sprint 3 Improvement: Real Sighting Locations, Updated requirement](requirements.md#updated-requirement) (latitude from -90 to 90 and longitude from -180 to 180).
+
+### AI-supported investigation
+
+AI suggested tests for the gaps, and when it ran them, one of the tests found a bug in my code. The bug was in `lookup_place()` in `src/geocoder.py`. When the lookup service sent back a result with no coordinates, it crashed, and the user would see an error page instead of the "Couldn't check the location right now" message.
+
+### Action taken
+
+I decided to add the tests because they were beneficial to the testing, and they revealed a bug. I added 14 tests:
+
+- 8 tests in `tests/test_sightings.py`: `test_today_and_1900_are_accepted`, `test_date_before_1900_shows_error_and_saves_nothing`, `test_list_shows_blank_optional_fields_as_empty`, `test_list_escapes_html_in_notes`, `test_form_keeps_every_value_after_error`, `test_negative_corner_coordinates_are_saved`, `test_all_required_fields_missing_shows_every_error`, and `test_sql_text_in_notes_is_saved_as_plain_text`.
+- 6 tests in the new `tests/test_geocoder.py`, which test the real `lookup_place()` with the network faked using `unittest.mock`: a found place, no results, the request sent, network problems, bad JSON, and a result with no coordinates.
+
+I also accepted the bug fix: `lookup_place()` now turns a result with no coordinates into a `GeocoderUnavailable` error, which the form already handles.
+
+### Verification
+
+**Command and method:** I ran the automated tests from the main project folder, and checked some of the cases by hand in the browser.
+
+```bash
+python -m pytest
+```
+
+**Expected result:** All 37 tests pass, and the cases checked by hand behave the way the requirements say.
+
+**Observed result:** Before the fix, 36 of 37 tests passed. The one that failed was `test_result_without_coordinates_raises_unavailable`, because the tests had revealed the bug. After the fix, all 37 passed. The cases I checked by hand in the browser also worked as expected.
+
+**What the evidence supports:** The results show that dates and coordinates at the edges of their allowed ranges, and bad replies from the place lookup, are handled the way the requirements say.
+
+**What remains unverified:** The place lookup was only tested with a fake lookup service, never the real OpenStreetMap service. Some of the new tests I wasn't sure how to check by hand, so those are only checked by the automated tests.
+
+### Broader verification
+
+I ran the full test suite, not just the new tests. I also checked some of the cases by hand in the browser, for the tests I knew how to check myself. Those worked as expected. I wasn't sure how to check the rest by hand.
+
+### Remaining limitations
+
+- Sightings cannot be edited or deleted yet.
+- The place lookup is only tested with a fake lookup service, never the real OpenStreetMap service.
+
+### Current status
+
+Sprint 4 is finished.
 
 ## Sprint 3 Final Record
 

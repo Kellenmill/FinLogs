@@ -68,6 +68,7 @@ python -m pytest -v
 
 - Sightings cannot be edited or deleted yet.
 - There is no species search, species detail page, or map yet. Species are picked from a dropdown.
+- The place lookup is only tested with a fake lookup service, never the real OpenStreetMap service.
 - Logging a sighting with a place name needs internet. If OpenStreetMap can't be reached, the form asks the user to try again or enter coordinates.
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
 - A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
@@ -81,7 +82,7 @@ Sprint 2 is complete. It added the sighting form and sightings list, server-side
 
 Sprint 3 is complete. The sighting form now rejects impossible dates, checks that a location is a real place or valid coordinates, and saves its latitude and longitude. In response to peer feedback, lengths of 0 or less are rejected with a clearer message. The pages were also restyled. The automated tests pass (23 passed, 28 subtests passed). The next step is editing and deleting sightings. See [Sprint status](docs/sprint-status.md) for details.
 
-Sprint 4 is in progress.
+Sprint 4 is complete. It filled gaps in the automated tests: 14 new tests check edge cases such as the 1900 and today date limits, failure paths, and bad responses from the place lookup. One of the new tests found a bug where the place lookup crashed if the service sent back a result with no coordinates, and that bug is now fixed. How the app works did not change. The automated tests pass (37 passed). See [Sprint status](docs/sprint-status.md) for details.
 
 ## Project Documents
 
