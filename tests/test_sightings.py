@@ -281,5 +281,77 @@ class SightingFormTests(unittest.TestCase):
         self.assertIn(b"Monterey Bay, California", response.data)
 
 
+    def test_today_and_1900_are_accepted(self):
+        for good_date in (date.today().isoformat(), "1900-01-01"):
+            with self.subTest(sighting_date=good_date):
+                before = self.count_sightings()
+                self.client.post(
+                    "/sightings/new", data=self.valid_form(sighting_date=good_date)
+                )
+                self.assertEqual(self.count_sightings(), before + 1)
+
+    def test_date_before_1900_shows_error_and_saves_nothing(self):
+        before = self.count_sightings()
+        response = self.client.post(
+            "/sightings/new", data=self.valid_form(sighting_date="1899-12-31")
+        )
+        self.assertIn(
+            b"Date must be a real calendar date from 1900 to today.", response.data
+        )
+        self.assertEqual(self.count_sightings(), before)
+
+    def test_list_shows_blank_optional_fields_as_empty(self):
+        form = self.valid_form(est_length_m="", observer="", notes="")
+        response = self.client.post(
+            "/sightings/new", data=form, follow_redirects=True
+        )
+        self.assertNotIn(b"None", response.data)
+
+    def test_list_escapes_html_in_notes(self):
+        form = self.valid_form(notes="<b>Huge</b> shark")
+        response = self.client.post(
+            "/sightings/new", data=form, follow_redirects=True
+        )
+        self.assertIn(b"&lt;b&gt;Huge&lt;/b&gt; shark", response.data)
+        self.assertNotIn(b"<b>Huge</b>", response.data)
+
+    def test_form_keeps_every_value_after_error(self):
+        response = self.client.post(
+            "/sightings/new",
+            data=self.valid_form(location="", est_length_m="4.2",
+                                 observer="Kai", notes="Near the kelp."),
+        )
+        selected = 'value="%d"\\s+selected' % self.great_white_id()
+        self.assertRegex(response.data.decode(), selected)
+        for value in (b"2026-08-01", b"4.2", b"Kai", b"Near the kelp."):
+            with self.subTest(value=value):
+                self.assertIn(value, response.data)
+
+    def test_negative_corner_coordinates_are_saved(self):
+        self.client.post("/sightings/new", data=self.valid_form(location="-90, -180"))
+        self.assertEqual(self.latest_coordinates(), (-90.0, -180.0))
+
+    def test_all_required_fields_missing_shows_every_error(self):
+        before = self.count_sightings()
+        response = self.client.post(
+            "/sightings/new",
+            data=self.valid_form(species_id="", sighting_date="", location=""),
+        )
+        for message in (b"Species is required.", b"Date is required.",
+                        b"Location is required."):
+            with self.subTest(message=message):
+                self.assertIn(message, response.data)
+        self.assertEqual(self.count_sightings(), before)
+
+    def test_sql_text_in_notes_is_saved_as_plain_text(self):
+        sneaky = "'); DROP TABLE sightings;--"
+        self.client.post("/sightings/new", data=self.valid_form(notes=sneaky))
+        with self.app.app_context():
+            row = get_db().execute(
+                "SELECT notes FROM sightings ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+        self.assertEqual(row["notes"], sneaky)
+
+
 if __name__ == "__main__":
     unittest.main()
