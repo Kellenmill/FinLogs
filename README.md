@@ -81,6 +81,8 @@ Sprint 2 is complete. It added the sighting form and sightings list, server-side
 
 Sprint 3 is complete. The sighting form now rejects impossible dates, checks that a location is a real place or valid coordinates, and saves its latitude and longitude. In response to peer feedback, lengths of 0 or less are rejected with a clearer message. The pages were also restyled. The automated tests pass (23 passed, 28 subtests passed). The next step is editing and deleting sightings. See [Sprint status](docs/sprint-status.md) for details.
 
+Sprint 4 is in progress.
+
 ## Project Documents
 
 - [Project vision](docs/project-vision.md)
