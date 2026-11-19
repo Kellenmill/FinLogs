@@ -34,4 +34,8 @@ def lookup_place(name, timeout=5):
         raise GeocoderUnavailable(str(error)) from error
     if not results:
         return None
-    return float(results[0]["lat"]), float(results[0]["lon"])
+    try:
+        return float(results[0]["lat"]), float(results[0]["lon"])
+    except (KeyError, IndexError, TypeError, ValueError) as error:
+        # The service answered, but not with the coordinates we expected
+        raise GeocoderUnavailable(f"unexpected response: {error!r}") from error
