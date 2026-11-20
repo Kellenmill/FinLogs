@@ -5,6 +5,7 @@ import os
 from flask import Flask
 
 import db
+import shark_map
 import sightings
 
 
@@ -22,4 +23,5 @@ def create_app(test_config=None):
 
     db.init_app(app)
     app.register_blueprint(sightings.bp)
+    app.register_blueprint(shark_map.bp)
     return app

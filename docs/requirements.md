@@ -16,6 +16,8 @@
 - The detail page shows a photo or illustration of the species, if one is available.
 
 ### Map
+- The map is on its own page (`/map/`). The user picks a species from a dropdown on that page. *(Decided before building the map: one map page with a species picker, not a map on each species detail page.)*
+- The map shows the selected species' recorded sightings as points.
 - The user can view a map of where the selected species lives.
 - The map can show these zone types: general range, migration routes, feeding areas, nursery zones, and breeding zones.
 - The user can turn each zone type on or off.

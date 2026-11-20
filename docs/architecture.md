@@ -30,12 +30,15 @@ Data and persistence              src/geocoder.py --> OpenStreetMap Nominatim
 
 ## Client
 
-The client is two HTML pages built from Jinja templates in `src/templates/`. There is no JavaScript yet.
+The client is three HTML pages built from Jinja templates in `src/templates/`. The map page is the only page with JavaScript.
 
 - `templates/base.html` *(new in Sprint 3)* is the shared layout: the page header, navigation, and a link to `static/style.css`. Both sighting pages extend it.
 - `static/style.css` *(new in Sprint 3)* is the shared ocean-themed stylesheet.
 - `templates/sightings/list.html` shows a table of all sightings (date, species, location, estimated length, observer, notes) and a link to add a sighting.
 - `templates/sightings/form.html` is the new sighting form. Species is a dropdown filled from the database. The form uses basic browser checks (`required` fields, a date picker, and a pattern that only allows lengths greater than 0), shows a hint that the location can be a place name or coordinates, and shows any error messages the server sends back.
+
+- `templates/map/index.html` *(new)* is the map page. It has a species dropdown and a box where the map is drawn. It loads Leaflet (the map library) from the unpkg CDN, with an integrity hash so the browser rejects a changed file. The server writes the chosen species' sighting points into the page as JSON.
+- `static/map.js` *(new)* reads those points and draws them on a Leaflet map, with OpenStreetMap as the background. Each point has a popup with the location, date, and estimated length. Choosing a species in the dropdown reloads the page for that species.
 
 The browser checks are only for convenience. The server makes the real decision.
 
@@ -46,6 +49,7 @@ The server is a Flask application in the `src/` folder:
 - `app.py` uses an app factory (`create_app`) that sets the database path, registers the database helpers, and registers the sightings blueprint. Tests pass their own settings, such as a temporary database and a fake place lookup.
 - `db.py` opens one SQLite connection per request, turns on foreign keys, closes the connection at the end of the request, and adds the `flask init-db` command.
 - `sightings.py` holds the sightings routes and the validation rules.
+- `shark_map.py` *(new)* holds the map page route. It reads the species for the dropdown and, if a species is chosen, that species' sightings that have coordinates.
 - `geocoder.py` *(new in Sprint 3)* has one job: turn a place name into a latitude and longitude. Its `lookup_place(name)` function asks OpenStreetMap Nominatim and returns `(latitude, longitude)`, returns `None` if no place matches, or raises `GeocoderUnavailable` if the service can't be reached. It knows nothing about Flask or the database.
 
 The server validates every sighting before saving it, so bad data cannot reach the database even if the browser checks are skipped:
@@ -62,6 +66,8 @@ The server validates every sighting before saving it, so bad data cannot reach t
 | GET | `/sightings/` | Loads all sightings joined with species names, newest date first | Sightings list page |
 | GET | `/sightings/new` | Loads the species for the dropdown | Empty sighting form |
 | POST | `/sightings/new` | Validates the form fields, looks up the place if needed, and saves the sighting if valid | Redirect to `/sightings/` on success, or the form again with error messages |
+| GET | `/map/` | Loads the species for the dropdown | Map page asking the user to choose a species |
+| GET | `/map/?species_id=<id>` | Loads that species' sightings that have coordinates | Map page with the sightings as points, or 404 if the species doesn't exist |
 
 All routes return full HTML pages. There are no JSON endpoints yet.
 

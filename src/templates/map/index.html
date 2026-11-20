@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Map{% endblock %}
+
+{% block head %}
+  {# Leaflet (the map library) is loaded from a CDN. The integrity hash makes
+     the browser refuse the file if it was changed. #}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+{% endblock %}
+
+{% block hero %}
+  <h1>Shark Map</h1>
+  <p class="hero-sub">Pick a species to see where it has been sighted.</p>
+{% endblock %}
+
+{% block content %}
+  <div class="card map-card">
+    <form method="get" class="map-picker" id="map-picker">
+      <label for="species_id">Species</label>
+      <select name="species_id" id="species_id">
+        <option value="">-- choose a species --</option>
+        {% for sp in species %}
+          <option value="{{ sp.id }}"
+            {% if selected and selected.id == sp.id %}selected{% endif %}>
+            {{ sp.common_name }}
+          </option>
+        {% endfor %}
+      </select>
+      <input class="button" type="submit" value="Show on map">
+    </form>
+
+    <p class="map-status">
+      {% if not selected %}
+        Choose a species to see its sightings.
+      {% elif points %}
+        Showing {{ points|length }} sighting{{ '' if points|length == 1 else 's' }} of <strong>{{ selected.common_name }}</strong>
+        (<em>{{ selected.scientific_name }}</em>).
+      {% else %}
+        No sightings with a location yet for <strong>{{ selected.common_name }}</strong>.
+      {% endif %}
+      {% if missing_coordinates %}
+        {{ missing_coordinates }} older sighting{{ '' if missing_coordinates == 1 else 's' }}
+        without coordinates {{ 'is' if missing_coordinates == 1 else 'are' }} not shown.
+      {% endif %}
+    </p>
+
+    <div id="map" class="map" role="region" aria-label="Map of shark sightings"></div>
+    <noscript><p class="hint">The map needs JavaScript turned on.</p></noscript>
+  </div>
+
+  {# The sighting points, as JSON for map.js to read. tojson escapes the text
+     so a sighting's notes or location can't break the page. #}
+  <script id="sighting-points" type="application/json">{{ points|tojson }}</script>
+  <script src="{{ url_for('static', filename='map.js') }}"></script>
+{% endblock %}

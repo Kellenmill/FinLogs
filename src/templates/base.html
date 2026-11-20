@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} - Shark Data</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
@@ -21,6 +22,8 @@
            {% if request.endpoint == 'sightings.list_sightings' %}aria-current="page"{% endif %}>Sightings</a>
         <a href="{{ url_for('sightings.new_sighting') }}"
            {% if request.endpoint == 'sightings.new_sighting' %}aria-current="page"{% endif %}>Add sighting</a>
+        <a href="{{ url_for('map.show_map') }}"
+           {% if request.endpoint == 'map.show_map' %}aria-current="page"{% endif %}>Map</a>
       </nav>
     </div>
   </header>

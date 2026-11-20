@@ -48,7 +48,7 @@ These steps assume Python 3 is installed. Run them from the main project folder.
    flask --app src/app run
    ```
 
-5. Open <http://localhost:5000/sightings/> in a browser. (There is no home page yet, so `http://localhost:5000/` shows "Not Found".)
+5. Open <http://localhost:5000/sightings/> in a browser. The map is at <http://localhost:5000/map/>. (There is no home page yet, so `http://localhost:5000/` shows "Not Found".)
 
 To run the automated tests:
 
@@ -63,11 +63,13 @@ python -m pytest -v
 - Submitting a valid sighting saves it and returns to the sightings list, where the new sighting appears.
 - Submitting an invalid sighting saves nothing and shows the form again with a message explaining what to fix. Examples: a missing location, an impossible date such as `2026-02-30`, a future date, a length of `0` or `-3`, a made-up place name, or coordinates out of range such as `91, 0`.
 - Sightings stay saved after the app is stopped and started again.
+- `/map/` shows a species dropdown. Picking a species shows its sightings as points on a map, and clicking a point shows its location, date, and estimated length. A species with no sightings shows "No sightings with a location yet". The map needs internet, because Leaflet and the map background load from the web.
 
 ## Known Limitations
 
 - Sightings cannot be edited or deleted yet.
-- There is no species search, species detail page, or map yet. Species are picked from a dropdown.
+- There is no species search or species detail page yet. Species are picked from a dropdown.
+- The map only shows sightings so far. Species zones (range, migration, feeding, nursery, breeding) are not built yet.
 - The place lookup is only tested with a fake lookup service, never the real OpenStreetMap service.
 - Logging a sighting with a place name needs internet. If OpenStreetMap can't be reached, the form asks the user to try again or enter coordinates.
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
