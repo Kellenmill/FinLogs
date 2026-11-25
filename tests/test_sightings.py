@@ -173,9 +173,8 @@ class SightingFormTests(unittest.TestCase):
                 self.assertEqual(self.count_sightings(), before)
 
     def test_named_and_coordinate_locations_are_saved(self):
-        for good_location in ("Monterey Bay, California", "Isla Guadalupe",
-                              "St. John's, Newfoundland", "36.8, -121.9",
-                              "-33.9,18.4", "90, 180"):
+        for good_location in ("Monterey Bay, California", "36.8, -121.9",
+                              "-33.9,18.4", "90, 180", "-60, -180"):
             with self.subTest(location=good_location):
                 before = self.count_sightings()
                 self.client.post(
@@ -328,8 +327,24 @@ class SightingFormTests(unittest.TestCase):
                 self.assertIn(value, response.data)
 
     def test_negative_corner_coordinates_are_saved(self):
-        self.client.post("/sightings/new", data=self.valid_form(location="-90, -180"))
-        self.assertEqual(self.latest_coordinates(), (-90.0, -180.0))
+        # -90, -180 is the South Pole, which is on land (Antarctica), so the
+        # negative corner is checked at -60, -180 in the Southern Ocean.
+        self.client.post("/sightings/new", data=self.valid_form(location="-60, -180"))
+        self.assertEqual(self.latest_coordinates(), (-60.0, -180.0))
+
+    def test_location_on_land_shows_error_and_saves_nothing(self):
+        # Isla Guadalupe and St. John's are places on land (an island and a
+        # city), and the coordinates are inland California and the South Pole.
+        for land_location in ("Isla Guadalupe", "St. John's, Newfoundland",
+                              "37.0, -120.0", "-90, -180"):
+            with self.subTest(location=land_location):
+                before = self.count_sightings()
+                response = self.client.post(
+                    "/sightings/new", data=self.valid_form(location=land_location)
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"That location is on land.", response.data)
+                self.assertEqual(self.count_sightings(), before)
 
     def test_all_required_fields_missing_shows_every_error(self):
         before = self.count_sightings()

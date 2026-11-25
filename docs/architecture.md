@@ -49,6 +49,7 @@ The server is a Flask application in the `src/` folder:
 - `app.py` uses an app factory (`create_app`) that sets the database path, registers the database helpers, and registers the sightings blueprint. Tests pass their own settings, such as a temporary database and a fake place lookup.
 - `db.py` opens one SQLite connection per request, turns on foreign keys, closes the connection at the end of the request, and adds the `flask init-db` command.
 - `sightings.py` holds the sightings routes and the validation rules.
+- `ocean.py` *(new)* has one job: say whether a point is on land. `is_on_land(latitude, longitude)` checks the point against Natural Earth's land shapes in `data/land-10m.json` (read once, then kept in memory). It works offline, so the tests use the real check. `sightings.py` calls it after the location has coordinates and rejects points on land.
 - `shark_map.py` *(new)* holds the map page route. It reads the species for the dropdown and, if a species is chosen, that species' sightings that have coordinates.
 - `geocoder.py` *(new in Sprint 3)* has one job: turn a place name into a latitude and longitude. Its `lookup_place(name)` function asks OpenStreetMap Nominatim and returns `(latitude, longitude)`, returns `None` if no place matches, or raises `GeocoderUnavailable` if the service can't be reached. It knows nothing about Flask or the database.
 

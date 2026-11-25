@@ -8,6 +8,7 @@ from flask import (Blueprint, current_app, redirect, render_template,
 
 from db import get_db
 from geocoder import GeocoderUnavailable, lookup_place
+from ocean import is_on_land
 
 bp = Blueprint("sightings", __name__, url_prefix="/sightings")
 
@@ -116,6 +117,14 @@ def new_sighting():
                     "Couldn't check the location right now. Try again,"
                     " or enter coordinates like 36.8, -121.9."
                 )
+        # Sharks live in water, so a point on land can't be a real sighting.
+        # A town or island name finds a point on land, so the message asks
+        # for coordinates in the water instead.
+        if latitude is not None and is_on_land(latitude, longitude):
+            errors.append(
+                "That location is on land. Enter where the shark was seen"
+                " in the water, such as coordinates like 36.8, -121.9."
+            )
         if est_length_m:
             if (re.fullmatch(r"\d*\.?\d+", est_length_m)
                     and float(est_length_m) > 0):

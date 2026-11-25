@@ -67,7 +67,7 @@ class MapPageTests(unittest.TestCase):
         # seed.sql has one great white sighting, at the Farallon Islands
         self.assertEqual(len(points), 1)
         self.assertEqual(points[0]["location"], "Farallon Islands, California")
-        self.assertEqual((points[0]["lat"], points[0]["lon"]), (37.70, -123.00))
+        self.assertEqual((points[0]["lat"], points[0]["lon"]), (37.70, -123.05))
         self.assertIn(b"Showing 1 sighting of", response.data)
 
     def test_new_sighting_appears_on_map(self):

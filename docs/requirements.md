@@ -155,9 +155,9 @@ The peer review asked me to decide whether 0 is a valid length, and pointed out 
 
 **Deferred**
 
-- Showing sightings on a map. The coordinates are saved, but there is no map yet.
+- Showing sightings on a map. The coordinates are saved, but there is no map yet. *(Done after Sprint 4: see the `/map/` page.)*
 - Stricter place checking. OpenStreetMap accepts anything it recognizes, so some names that don't seem like real sighting places (such as a street or a business) are still accepted.
-- Checking that a location is in or near the ocean.
+- Checking that a location is in or near the ocean. *(Done after Sprint 4: a sighting whose point is on land is now rejected with "That location is on land. Enter where the shark was seen in the water, such as coordinates like 36.8, -121.9." The check uses Natural Earth's land map, stored in `src/data/land-10m.json`. Because a town or island name finds a point on land, names like `Isla Guadalupe` are now rejected and the user enters coordinates instead.)*
 - Editing and deleting sightings (planned next).
 
 ## Out of scope

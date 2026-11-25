@@ -72,6 +72,7 @@ python -m pytest -v
 - The map only shows sightings so far. Species zones (range, migration, feeding, nursery, breeding) are not built yet.
 - The place lookup is only tested with a fake lookup service, never the real OpenStreetMap service.
 - Logging a sighting with a place name needs internet. If OpenStreetMap can't be reached, the form asks the user to try again or enter coordinates.
+- A sighting whose location is on land is rejected, because the place lookup gives a town or island's point on land. For those, enter coordinates in the water. Coastlines in the land map are simplified, so a point right at the shore may be counted as land.
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
 - A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
 - Species lengths are stored as a single maximum length, not a range, and there is no zones table yet.
@@ -108,5 +109,6 @@ This repository includes:
   - `src/schema.sql` and `src/seed.sql` for the database tables and starter data.
   - `src/sightings.py` and `src/templates/sightings/` for the sighting form and list.
   - `src/geocoder.py` for the OpenStreetMap place lookup.
+  - `src/ocean.py` and `src/data/land-10m.json` for the on-land check. The land map is from Natural Earth (public domain), via the world-atlas package. See `src/data/README.md`.
   - `src/templates/base.html` and `src/static/style.css` for the shared page layout and style.
 - `tests/` for automated tests (pytest), with `pytest.ini` pointing pytest at `src/`.
