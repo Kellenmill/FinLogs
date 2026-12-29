@@ -254,3 +254,19 @@ a { color: var(--ocean); }
 .map-picker label { font-weight: 600; }
 .map-status { color: var(--muted); margin: 16px 0; }
 .map { height: 520px; border-radius: 10px; border: 1px solid var(--line); }
+.zone-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 16px;
+  padding: 10px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.zone-toggles legend { font-weight: 600; padding: 0 6px; }
+.zone-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.zone-empty { color: var(--muted); cursor: default; }
+.zone-key { width: 14px; height: 14px; border-radius: 3px; }
+.zone-credits { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
+.zone-credits h2 { margin: 0 0 6px; font-size: 1rem; color: var(--ink); }
+.zone-credits ul { margin: 0; padding-left: 20px; }

@@ -8,6 +8,10 @@ import unittest
 
 from app import create_app
 from db import get_db, init_db
+from zone_sources import NURSERY, OCCURRENCES
+
+SQUARE = {"type": "Polygon",
+          "coordinates": [[[5, 6], [6, 6], [6, 7], [5, 7], [5, 6]]]}
 
 
 class MapPageTests(unittest.TestCase):
@@ -104,6 +108,77 @@ class MapPageTests(unittest.TestCase):
         self.assertNotIn(b"</script><b>bad</b>", response.data)
         self.assertEqual(self.points_on_page(response)[0]["location"],
                          "</script><b>bad</b>")
+
+    # --- Zones ---
+
+    def add_zone(self, species_id, zone_type, shape, source="Test source"):
+        with self.app.app_context():
+            db = get_db()
+            db.execute(
+                "INSERT INTO zones (species_id, zone_type, shape, source, downloaded_on)"
+                " VALUES (?, ?, ?, ?, '2026-12-29')",
+                (species_id, zone_type, json.dumps(shape), source),
+            )
+            db.commit()
+
+    def page_text(self, url):
+        """The page's text with extra spaces and line breaks squeezed out."""
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        return " ".join(response.data.decode().split())
+
+    def test_no_zone_checkboxes_until_a_species_is_chosen(self):
+        self.assertNotIn('type="checkbox"', self.page_text("/map/"))
+
+    def test_species_without_zones_shows_no_data_for_all_five_types(self):
+        whale = self.species_id("Rhincodon typus")
+        page = self.page_text(f"/map/?species_id={whale}")
+        for name in ("Recorded occurrences (OBIS)", "Nursery", "Migration routes",
+                     "Feeding areas", "Breeding zones"):
+            with self.subTest(zone_type=name):
+                self.assertIn(f"{name}: No data available", page)
+        self.assertEqual(page.count("disabled"), 5)
+        self.assertNotIn("About the zones", page)
+
+    def test_zone_type_with_data_is_checked_and_credited(self):
+        tiger = self.species_id("Galeocerdo cuvier")
+        self.add_zone(tiger, NURSERY, SQUARE, source="NOAA test source")
+        page = self.page_text(f"/map/?species_id={tiger}")
+        self.assertNotIn("Nursery: No data available", page)
+        self.assertEqual(page.count("No data available"), 4)
+        self.assertRegex(page, r'value="Nursery" data-color="#\w+" checked>')
+        self.assertIn("Source: NOAA test source. Downloaded 2026-12-29.", page)
+
+    def test_zones_json_has_only_the_chosen_species(self):
+        tiger = self.species_id("Galeocerdo cuvier")
+        bull = self.species_id("Carcharhinus leucas")
+        self.add_zone(tiger, OCCURRENCES, SQUARE)
+        self.add_zone(tiger, OCCURRENCES, SQUARE)
+        self.add_zone(tiger, NURSERY, SQUARE)
+        self.add_zone(bull, NURSERY, SQUARE)
+        response = self.client.get(f"/map/zones?species_id={tiger}")
+        self.assertEqual(response.get_json(),
+                         {OCCURRENCES: [SQUARE, SQUARE], NURSERY: [SQUARE]})
+
+    def test_zones_json_is_empty_when_species_has_none(self):
+        whale = self.species_id("Rhincodon typus")
+        response = self.client.get(f"/map/zones?species_id={whale}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {})
+
+    def test_zones_json_for_a_bad_species_is_not_found(self):
+        for query in ("?species_id=999", "?species_id=abc", ""):
+            with self.subTest(query=query):
+                self.assertEqual(self.client.get("/map/zones" + query).status_code, 404)
+
+    def test_database_without_zones_table_still_works(self):
+        with self.app.app_context():
+            get_db().execute("DROP TABLE zones")
+        tiger = self.species_id("Galeocerdo cuvier")
+        page = self.page_text(f"/map/?species_id={tiger}")
+        self.assertEqual(page.count("No data available"), 5)
+        response = self.client.get(f"/map/zones?species_id={tiger}")
+        self.assertEqual(response.get_json(), {})
 
 
 if __name__ == "__main__":

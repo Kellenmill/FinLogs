@@ -14,7 +14,7 @@
 
 {% block hero %}
   <h1>Shark Map</h1>
-  <p class="hero-sub">Pick a species to see where it has been sighted.</p>
+  <p class="hero-sub">Pick a species to see its sightings and zones.</p>
 {% endblock %}
 
 {% block content %}
@@ -48,8 +48,40 @@
       {% endif %}
     </p>
 
-    <div id="map" class="map" role="region" aria-label="Map of shark sightings"></div>
+    {% if selected %}
+      {# One checkbox per zone type. map.js reads each checkbox's value and
+         color to draw that type and turn it on or off. #}
+      <fieldset class="zone-toggles" id="zone-toggles"
+                data-url="{{ url_for('map.zone_shapes', species_id=selected.id) }}">
+        <legend>Zones</legend>
+        {% for zone in zones %}
+          <label class="zone-toggle{% if not zone.source %} zone-empty{% endif %}">
+            <input type="checkbox" autocomplete="off" value="{{ zone.name }}"
+              {% if zone.source %}data-color="{{ zone.color }}" checked{% else %}disabled{% endif %}>
+            {% if zone.source %}<span class="zone-key" style="background: {{ zone.color }}"></span>{% endif %}
+            {{ zone.name }}{% if not zone.source %}: No data available{% endif %}
+          </label>
+        {% endfor %}
+      </fieldset>
+      <p class="map-status" id="zone-status" role="status" hidden></p>
+    {% endif %}
+
+    <div id="map" class="map" role="region" aria-label="Map of shark sightings and zones"></div>
     <noscript><p class="hint">The map needs JavaScript turned on.</p></noscript>
+
+    {% if zones|selectattr("source")|list %}
+      <div class="zone-credits">
+        <h2>About the zones</h2>
+        <ul>
+          {% for zone in zones if zone.source %}
+            <li>
+              <strong>{{ zone.name }}:</strong> {{ zone.note }}
+              Source: {{ zone.source }}. Downloaded {{ zone.downloaded_on }}.
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
   </div>
 
   {# The sighting points, as JSON for map.js to read. tojson escapes the text

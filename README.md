@@ -6,7 +6,7 @@ It is built with Python, Flask, and SQLite.
 
 ## Current Capability
 
-The app currently covers one feature slice that connects a client, a server, and a database: **logging and listing shark sightings**. A user fills out a sighting form in the browser, Flask checks the input, and valid sightings are saved to SQLite and shown on a sightings list. The app also has a shark data map page. Right now it shows an interactive world map with the saved sightings as markers, but it does not yet show species data such as ranges or nursery zones. The `refresh-zones` command can download that data into the database; showing it on the map is planned next.
+The app currently covers one feature slice that connects a client, a server, and a database: **logging and listing shark sightings**. A user fills out a sighting form in the browser, Flask checks the input, and valid sightings are saved to SQLite and shown on a sightings list. The app also has a shark data map page. It shows an interactive world map with the chosen species' saved sightings as markers and its zones as colored areas, with a checkbox to turn each zone type on or off. The zones are recorded occurrences from OBIS and nursery habitat from NOAA, downloaded with the `refresh-zones` command.
 
 ## Dependencies
 
@@ -70,18 +70,19 @@ python -m pytest -v
 - The **Add a sighting** link opens a form with species, date, location, estimated length, observer, and notes. Species, date, and location are required.
 - Submitting a valid sighting saves it and returns to the sightings list, where the new sighting appears.
 - Submitting an invalid sighting saves nothing and shows the form again with a message explaining what to fix. Examples: a missing location, an impossible date such as `2026-02-30`, a future date, a length of `0` or `-3`, a made-up place name, or coordinates out of range such as `91, 0`.
+- `/map/` shows a species dropdown. Choosing a species shows its sightings and zones, a checkbox for each zone type, and the source and download date of the zones. Zone types without data say "No data available".
 - Sightings stay saved after the app is stopped and started again.
 
 ## Known Limitations
 
 - Sightings cannot be edited or deleted yet.
-- There is no species search, species detail page, or map yet. Species are picked from a dropdown.
+- There is no species search or species detail page yet. Species are picked from a dropdown.
 - The place lookup is only tested with a fake lookup service, never the real OpenStreetMap service.
 - Logging a sighting with a place name needs internet. If OpenStreetMap can't be reached, the form asks the user to try again or enter coordinates.
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
 - A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
 - Species lengths are stored as a single maximum length, not a range.
-- Zones can be downloaded, but the map does not show them yet.
+- There is no data source yet for migration routes, feeding areas, or breeding zones, so the map shows "No data available" for them.
 - OBIS zones show where a species has been recorded, not its official range. Empty areas may just mean nobody recorded sharks there.
 - Records that OBIS flags as on land are left out. For bull sharks that was about 40% of records in December 2026, and some may be real sharks in rivers or estuaries.
 - Nursery zones cover only US Atlantic and Gulf waters, and only great white, tiger, and bull sharks. Nursery areas elsewhere, such as California, are not included.
@@ -118,6 +119,7 @@ This repository includes:
   - `src/schema.sql` and `src/seed.sql` for the database tables and starter data.
   - `src/sightings.py` and `src/templates/sightings/` for the sighting form and list.
   - `src/geocoder.py` for the OpenStreetMap place lookup.
+  - `src/shark_map.py`, `src/templates/map/`, and `src/static/map.js` for the map page.
   - `src/zone_sources.py` for downloading map zones from OBIS and NOAA.
   - `src/templates/base.html` and `src/static/style.css` for the shared page layout and style.
 - `tests/` for automated tests (pytest), with `pytest.ini` pointing pytest at `src/`.
