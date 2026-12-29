@@ -6,7 +6,7 @@ It is built with Python, Flask, and SQLite.
 
 ## Current Capability
 
-The app currently covers one feature slice that connects a client, a server, and a database: **logging and listing shark sightings**. A user fills out a sighting form in the browser, Flask checks the input, and valid sightings are saved to SQLite and shown on a sightings list. The app also has a shark data map page. Right now it shows an interactive world map with the saved sightings as markers, but it does not yet show species data such as ranges or nursery zones; loading that data is planned next.
+The app currently covers one feature slice that connects a client, a server, and a database: **logging and listing shark sightings**. A user fills out a sighting form in the browser, Flask checks the input, and valid sightings are saved to SQLite and shown on a sightings list. The app also has a shark data map page. Right now it shows an interactive world map with the saved sightings as markers, but it does not yet show species data such as ranges or nursery zones. The `refresh-zones` command can download that data into the database; showing it on the map is planned next.
 
 ## Dependencies
 
@@ -50,6 +50,14 @@ These steps assume Python 3 is installed. Run them from the main project folder.
 
 5. Open <http://localhost:5000/sightings/> in a browser. (There is no home page yet, so `http://localhost:5000/` shows "Not Found".)
 
+To download the map zones (optional, needs internet):
+
+```bash
+flask --app src/app refresh-zones
+```
+
+This works on an existing database. It creates the `zones` table if it is missing, replaces only zone data, and never changes sightings. If a download fails, the old zones are kept.
+
 To run the automated tests:
 
 ```bash
@@ -72,7 +80,11 @@ python -m pytest -v
 - Logging a sighting with a place name needs internet. If OpenStreetMap can't be reached, the form asks the user to try again or enter coordinates.
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
 - A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
-- Species lengths are stored as a single maximum length, not a range, and there is no zones table yet.
+- Species lengths are stored as a single maximum length, not a range.
+- Zones can be downloaded, but the map does not show them yet.
+- OBIS zones show where a species has been recorded, not its official range. Empty areas may just mean nobody recorded sharks there.
+- Records that OBIS flags as on land are left out. For bull sharks that was about 40% of records in December 2026, and some may be real sharks in rivers or estuaries.
+- Nursery zones cover only US Atlantic and Gulf waters, and only great white, tiger, and bull sharks. Nursery areas elsewhere, such as California, are not included.
 
 ## Current Sprint Status
 
@@ -106,5 +118,6 @@ This repository includes:
   - `src/schema.sql` and `src/seed.sql` for the database tables and starter data.
   - `src/sightings.py` and `src/templates/sightings/` for the sighting form and list.
   - `src/geocoder.py` for the OpenStreetMap place lookup.
+  - `src/zone_sources.py` for downloading map zones from OBIS and NOAA.
   - `src/templates/base.html` and `src/static/style.css` for the shared page layout and style.
 - `tests/` for automated tests (pytest), with `pytest.ini` pointing pytest at `src/`.

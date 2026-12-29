@@ -1,6 +1,7 @@
 -- Shark Data schema
 -- Running this file resets the database (drops and recreates tables).
 
+DROP TABLE IF EXISTS zones;
 DROP TABLE IF EXISTS sightings;
 DROP TABLE IF EXISTS species;
 
@@ -28,5 +29,17 @@ CREATE TABLE sightings (
     observer      TEXT,
     notes         TEXT,
     created_at    TEXT DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (species_id) REFERENCES species (id)
+);
+
+-- Downloaded map data: filled by "flask --app src/app refresh-zones".
+-- If you change this table, change CREATE_ZONES_TABLE in zone_sources.py too.
+CREATE TABLE zones (
+    id            INTEGER PRIMARY KEY,
+    species_id    INTEGER NOT NULL,
+    zone_type     TEXT NOT NULL,
+    shape         TEXT NOT NULL,  -- GeoJSON geometry (Polygon or MultiPolygon)
+    source        TEXT NOT NULL,
+    downloaded_on TEXT NOT NULL,  -- ISO date, e.g. 2026-07-14
     FOREIGN KEY (species_id) REFERENCES species (id)
 );

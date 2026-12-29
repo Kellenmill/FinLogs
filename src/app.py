@@ -7,6 +7,7 @@ from flask import Flask
 import db
 import shark_map
 import sightings
+import zone_sources
 
 
 def create_app(test_config=None):
@@ -22,6 +23,7 @@ def create_app(test_config=None):
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)
+    zone_sources.init_app(app)
     app.register_blueprint(sightings.bp)
     app.register_blueprint(shark_map.bp)
     return app

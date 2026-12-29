@@ -51,6 +51,7 @@ The server is a Flask application in the `src/` folder:
 - `sightings.py` holds the sightings routes and the validation rules.
 - `ocean.py` *(new)* has one job: say whether a point is on land. `is_on_land(latitude, longitude)` checks the point against Natural Earth's land shapes in `data/land-10m.json` (read once, then kept in memory). It works offline, so the tests use the real check. `sightings.py` calls it after the location has coordinates and rejects points on land.
 - `shark_map.py` *(new)* holds the map page route. It reads the species for the dropdown and, if a species is chosen, that species' sightings that have coordinates.
+- `zone_sources.py` *(new)* adds the `flask refresh-zones` command, which downloads zones and saves them in the `zones` table. It downloads each species and zone type first and only then replaces the old zones, so a failed download keeps the old ones. Web pages never call it.
 - `geocoder.py` *(new in Sprint 3)* has one job: turn a place name into a latitude and longitude. Its `lookup_place(name)` function asks OpenStreetMap Nominatim and returns `(latitude, longitude)`, returns `None` if no place matches, or raises `GeocoderUnavailable` if the service can't be reached. It knows nothing about Flask or the database.
 
 The server validates every sighting before saving it, so bad data cannot reach the database even if the browser checks are skipped:
@@ -82,7 +83,17 @@ The SQLite database file is `src/instance/shark_data.db`. It is not stored in gi
 Tables:
 
 - `species`: one row per shark species (common name, scientific name, family, habitat, max length, diet, conservation status). Read-only so far.
-- `sightings`: one row per sighting (species, date, location, latitude and longitude, estimated length, observer, notes, created time). Each sighting links to one species with a foreign key. The `latitude` and `longitude` columns are new in Sprint 3, and the starter sightings in `seed.sql` now include coordinates. Because `schema.sql` is the only way the tables are made, an older database has to be rebuilt with `init-db` to get the new columns.
+- `sightings`: one row per sighting (species, date, location, latitude and longitude, estimated length, observer, notes, created time). Each sighting links to one species with a foreign key. The `latitude` and `longitude` columns are new in Sprint 3, and the starter sightings in `seed.sql` now include coordinates. Because `schema.sql` is the only way this table is made, an older database has to be rebuilt with `init-db` to get the new columns.
+- `zones` *(new)*: one row per zone (species, zone type, shape as GeoJSON text, source, download date). `refresh-zones` creates this table if it is missing, so an older database does not need `init-db`, which would erase sightings. The table definition is in both `schema.sql` and `zone_sources.py`, and a test checks that they match.
+
+Zone sources:
+
+| Zone type | Source | What one row is |
+|---|---|---|
+| Recorded occurrences (OBIS) | [OBIS](https://obis.org) occurrence grid, leaving out records flagged as on land | One 1-degree square with at least one record. Not the official range. |
+| Nursery | [NOAA Essential Fish Habitat layer](https://services2.arcgis.com/C8EMgrsFcRFL6LrL/ArcGIS/rest/services/EFH/FeatureServer/0), "Neonate" life stage | One species' habitat shape, with outlines simplified to about 1 km. US Atlantic and Gulf only; great white, tiger, and bull shark only. |
+
+Neither download gives a time of year, so the `zones` table does not store one.
 
 ## Interface / API Boundary
 
@@ -142,7 +153,7 @@ These parts of the Sprint 1 design are still planned for later sprints:
 
 - **Client:** species list and search, species detail page, species map (Leaflet), and an edit form for sightings.
 - **Server:** editing and deleting sightings (next), searching and filtering species, and showing species details and map zones.
-- **Data:** a map zones table (each zone linked to one species) and length ranges (min/max) for species.
+- **Data:** length ranges (min/max) for species.
 - **Planned boundary additions:**
 
 | Action | Browser sends | Flask returns |
@@ -155,7 +166,5 @@ Search suggestions and map zones are planned to return JSON, because JavaScript 
 
 ## Open questions
 
-- Where will the map zone data come from?
 - Which sources will be used for species information, and how will accuracy be checked?
-- How will zone shapes (polygons) be stored in SQLite?
 - How strict should the place check be? OpenStreetMap accepts streets and businesses, not just places where sharks could be seen.
