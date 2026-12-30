@@ -8,6 +8,7 @@ import unittest
 
 from app import create_app
 from db import get_db, init_db
+from shark_map import ZONE_TYPES
 from zone_sources import NURSERY, OCCURRENCES
 
 SQUARE = {"type": "Polygon",
@@ -139,6 +140,16 @@ class MapPageTests(unittest.TestCase):
                 self.assertIn(f"{name}: No data available", page)
         self.assertEqual(page.count("disabled"), 5)
         self.assertNotIn("About the zones", page)
+
+    def test_e_atlas_link_shows_only_when_zones_are_missing(self):
+        link = 'href="https://sharkrayareas.org/e-atlas/"'
+        self.assertNotIn(link, self.page_text("/map/"))
+        whale = self.species_id("Rhincodon typus")
+        self.assertIn(link, self.page_text(f"/map/?species_id={whale}"))
+        # With data for all five zone types, there is nothing to look up elsewhere
+        for zone_type in ZONE_TYPES:
+            self.add_zone(whale, zone_type["name"], SQUARE)
+        self.assertNotIn(link, self.page_text(f"/map/?species_id={whale}"))
 
     def test_zone_type_with_data_is_checked_and_credited(self):
         tiger = self.species_id("Galeocerdo cuvier")

@@ -84,7 +84,7 @@ python -m pytest -v
 - The place lookup accepts anything OpenStreetMap recognizes, so some names that don't seem like real places (for example, a street or business name) are still accepted.
 - A database made before Sprint 3 must be rebuilt with `init-db`, which deletes existing sightings.
 - Species lengths are stored as a single maximum length, not a range.
-- There is no data source yet for migration routes, feeding areas, or breeding zones, so the map shows "No data available" for them.
+- There is no data source yet for migration routes, feeding areas, or breeding zones, so the map shows "No data available" for them and links to the [ISRA e-Atlas](https://sharkrayareas.org/e-atlas/), where experts have mapped areas like these for some sharks.
 - OBIS zones show where a species has been recorded, not its official range. Empty areas may just mean nobody recorded sharks there.
 - Records that OBIS flags as on land are left out. For bull sharks that was about 40% of records in December 2026, and some may be real sharks in rivers or estuaries.
 - Nursery zones cover only US Atlantic and Gulf waters, and only great white, tiger, and bull sharks. Nursery areas elsewhere, such as California, are not included.

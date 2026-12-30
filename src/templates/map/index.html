@@ -63,6 +63,15 @@
           </label>
         {% endfor %}
       </fieldset>
+      {% if zones|rejectattr("source")|list %}
+        {# Only a link: ISRA's license doesn't allow republishing its data #}
+        <p class="map-status">
+          Some zones have no data here yet. Experts have mapped important
+          feeding, movement, and reproductive areas for some sharks in the
+          <a href="https://sharkrayareas.org/e-atlas/" target="_blank"
+             rel="noopener">ISRA e-Atlas (opens in a new tab)</a>.
+        </p>
+      {% endif %}
       <p class="map-status" id="zone-status" role="status" hidden></p>
     {% endif %}
 
