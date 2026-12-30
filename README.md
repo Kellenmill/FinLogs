@@ -97,6 +97,12 @@ Sprint 3 is complete. The sighting form now rejects impossible dates, checks tha
 
 Sprint 4 is complete. It filled gaps in the automated tests: 14 new tests check edge cases such as the 1900 and today date limits, failure paths, and bad responses from the place lookup. One of the new tests found a bug where the place lookup crashed if the service sent back a result with no coordinates, and that bug is now fixed. How the app works did not change. The automated tests pass (37 passed). See [Sprint status](docs/sprint-status.md) for details.
 
+Sprint 5 is complete. It added the map page, which shows a chosen species' sightings as pins, and a check that rejects sightings on land. The automated tests pass (48 passed). See [Sprint status](docs/sprint-status.md) for details.
+
+### Post-Course Work
+
+The course is over, and I am continuing the project on my own. In December 2026, I added real shark zones to the map: recorded occurrences from OBIS and nursery habitat from NOAA, with a checkbox for each zone type and source credits. The automated tests pass (71 passed). The next step is editing and deleting sightings. See [Sprint status](docs/sprint-status.md) for details.
+
 ## Project Documents
 
 - [Project vision](docs/project-vision.md)

@@ -146,3 +146,56 @@ I couldn't be sure AI-written tests checked the right thing, so I checked some o
 ### How I verified it
 
 The tests revealed a bug, and the fix Claude proposed fixed it. I ran `python -m pytest`: before the fix, 36 of 37 tests passed, and after the fix, all 37 passed. I also manually verified some of the tests myself, for the ones I knew how to check.
+
+## Sprint 5 Use
+
+This sprint added the map page and the land check. There was nothing notable about AI use to record.
+
+## Post-Course Use: Shark Zones on the Map (December 2026)
+
+This work was done after the class ended and is not part of a sprint.
+
+### What the AI contributed
+
+Claude Code wrote the code, tests, and documentation updates for the zones feature: the `zones` table, the `refresh-zones` command in `src/zone_sources.py`, the zone checkboxes and source credits on the map page, and keeping the scroll position when the species changes. It also drafted this section, and the Sprint 5 and post-course sections in [Sprint status](sprint-status.md).
+
+### How I directed it
+
+I gave Claude Code written instructions before it started. The main rules were:
+
+- Show me a plan and wait for my OK before writing code.
+- Never make up shark data. Every zone needs a real source.
+- Never change my sightings, and don't run `init-db` on my existing database.
+- Ask before adding dependencies or running the real download.
+- Explain what each file does in plain language.
+- Don't commit. I make the commits myself.
+
+### What the AI found and recommended
+
+- The NOAA link I gave it no longer worked. It found a replacement layer on NOAA's ArcGIS account with "Neonate" shapes for great white, tiger, and bull sharks.
+- OBIS has a grid endpoint, so it did not need to download all of the more than 200,000 bull shark records.
+- It pointed out limits in the data: OBIS squares are not an official range, the land filter removes about 40% of bull shark records, and the nursery shapes only cover US Atlantic and Gulf waters.
+
+### Decisions: accepted
+
+- I approved the plan and the replacement NOAA layer.
+- I chose to show all five zone types from the requirements, even though three of them only say "No data available" for now. The other option was to show only the two types with data.
+- I noticed that choosing a new shark jumped back to the top of the page and asked for a fix. I accepted the small fix, which saves the scroll position, instead of rewriting the page so it never reloads.
+
+### Problems along the way
+
+- The first version of `refresh-zones` crashed in 5 of the new tests because it was missing Flask's app context. Claude Code fixed it. It also made the tests stricter, because some of them could have passed without any zones being saved.
+- While checking the data sources, Claude Code accidentally saved 14 temporary files in the project folder. It deleted them before writing any code, and they were never committed.
+
+### How it was verified
+
+- The automated tests pass (71 passed, 74 subtests passed).
+- Claude Code compared the sightings before and after the real download, and they were identical.
+- Claude Code tested the map page in Microsoft Edge with a copy of the database.
+- I checked in the browser that the zones loaded, that I couldn't check the boxes for zone types with no data, and that the page stayed in the same position after I selected a new shark.
+
+### Risks and assumptions
+
+The zone data comes from outside sources, and I am relying on OBIS and NOAA for its accuracy. AI wrote both the code and its tests, so the tests could share the same mistakes as the code.
+
+I skimmed most of the code and understood some of it. I could explain parts of it a little, but my understanding could be better.

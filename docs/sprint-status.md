@@ -1,8 +1,100 @@
 # Sprint Status
 
-## Current Sprint
+## Current Status
 
-Sprint 4 is complete. Editing and deleting sightings are still not built.
+The course is over, and Sprints 1–5 are complete. I am continuing the project on my own. The map page now shows real shark zones as well as sightings. Editing and deleting sightings are still not built.
+
+## Post-Course Work: Shark Zones on the Map (December 2026)
+
+This was done after the class ended and is not part of a sprint. It builds on the map page from Sprint 5.
+
+### Goal
+
+Add real shark data to the map page.
+
+### Implementation completed
+
+- **Zones table:** `src/schema.sql` has a new `zones` table. Each row has a species, zone type, shape (GeoJSON text), source, and download date.
+- **Zone download:** the new `flask --app src/app refresh-zones` command (`src/zone_sources.py`) downloads zones from OBIS and NOAA. It creates the table if it is missing, replaces only zone data, and keeps the old zones if a download fails. It never changes sightings, so the database did not have to be rebuilt with `init-db`.
+- **Zones on the map:** each zone type has a checkbox to turn it on or off. Types without data say "No data available". The sources and download date are shown under the map.
+- **Scroll position:** choosing a different species no longer jumps back to the top of the page.
+
+### Zones downloaded
+
+Counts from running `refresh-zones` on 2026-12-29 (4,961 zones in total):
+
+| Species | Recorded occurrences (OBIS) | Nursery (NOAA) |
+|---|---|---|
+| Great White Shark | 579 | 1 |
+| Tiger Shark | 754 | 1 |
+| Bull Shark | 271 | 1 |
+| Whale Shark | 1,111 | No data |
+| Great Hammerhead | 278 | No data |
+| Shortfin Mako | 1,218 | No data |
+| Basking Shark | 747 | No data |
+
+An OBIS zone is a 1-degree square with at least one record. A nursery zone is one shape that can have many separate pieces.
+
+### Requirements addressed
+
+- [Map](requirements.md#map): zone types that can be turned on and off, and a message when a zone type has no data.
+- [Data sources](requirements.md#data-sources): the map credits where its zone data comes from.
+- [Viewing a species' zones on the map](requirements.md#2-viewing-a-species-zones-on-the-map).
+
+### Verification
+
+**Automated tests** (run from the main project folder):
+
+```bash
+python -m pytest
+```
+
+**Observed result:** 71 passed, 74 subtests passed. There were 48 tests before the zones work. It added 16 tests in the new `tests/test_zone_sources.py` and 7 in `tests/test_map.py`. The zone tests use fake downloads, so they work offline.
+
+**Real download:** All 10 downloads succeeded. The `sightings` and `species` tables were compared before and after, and they were identical.
+
+**Browser checks run by Claude Code:** Using Microsoft Edge and a copy of the database, it checked that zones are drawn for all 7 species, that each checkbox only changes its own zone type, that pins and popups still work, that a message appears if the zones can't load, and that the scroll position is kept.
+
+**My own browser checks:** I checked that the zones loaded on the map, that I couldn't check the boxes for zone types with no data, and that the page stayed in the same position after I selected a new shark. All of these worked.
+
+**What remains unverified:** The automated tests do not run JavaScript, so drawing the zones, the checkboxes, and the scroll position are only covered by the browser checks. The page was only checked in Edge, not Chrome or Firefox.
+
+### Remaining limitations
+
+- Sightings cannot be edited or deleted yet.
+- There is no data source yet for migration routes, feeding areas, or breeding zones.
+- OBIS zones show where a species has been recorded, not its official range. Empty areas may just mean nobody recorded sharks there.
+- Records that OBIS flags as on land are left out. For bull sharks that was about 40% of records, and some may be real sharks in rivers or estuaries.
+- Nursery zones only cover US Atlantic and Gulf waters, so places like California are not included.
+- Zones do not store a time of year, because neither source's download includes one.
+
+### Next step
+
+Add editing and deleting sightings.
+
+## Sprint 5 Record
+
+### Goal
+
+Add a map page that shows where each species has been sighted, and stop sightings on land from being saved.
+
+### Implementation completed
+
+- **Map page:** `/map/` has a species dropdown and shows the chosen species' sightings as pins (`src/shark_map.py`, `src/static/map.js`). Sightings without coordinates are counted in a message instead of drawn.
+- **Land check:** a sighting whose location is on land is rejected with a message asking for a spot in the water (`src/ocean.py`). It uses Natural Earth's land map, stored in `src/data/land-10m.json`, so it works offline.
+- **Tests:** 11 new tests: 8 for the map page (`tests/test_map.py`), 2 for the land check (`tests/test_ocean.py`), and 1 for rejecting land locations on the form (`tests/test_sightings.py`).
+
+### Verification
+
+The automated tests pass (48 passed, 57 subtests passed). This result is from running them on 2026-12-29, before the post-course work was added.
+
+I did not record any manual checks for this sprint.
+
+### Limitations at the end of the sprint
+
+- The map showed sightings only, with no shark zones.
+- Sightings could not be edited or deleted.
+- Coastlines in the land map are simplified, so a point right at the shore may be counted as either land or water.
 
 ## Sprint 4 Record
 
