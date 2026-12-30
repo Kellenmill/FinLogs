@@ -1,4 +1,4 @@
-"""Shark Data Flask app."""
+"""FinLogs Flask app."""
 
 import os
 

@@ -2,9 +2,9 @@
 
 ## Project Context
 
-This is **Shark Data**, a **CIT 381** student project.
+This is **FinLogs**, a student project that began in **CIT 381**, where it was called Shark Data.
 
-Shark Data is a Flask web app for marine biologists and researchers. It lets users search and filter shark species, view a map of where species live, and create, view, edit, and delete shark sightings.
+FinLogs is a Flask web app for marine biologists and researchers. It lets users search and filter shark species, view a map of where species live, and create, view, edit, and delete shark sightings.
 
 Agents should prioritize understanding the existing code and project documents before making changes, and should avoid unnecessary complexity or broad rewrites. Keep the project small enough to build across course sprints.
 

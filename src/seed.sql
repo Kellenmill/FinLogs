@@ -1,4 +1,4 @@
--- Starter data for the Shark Data project
+-- Starter data for the FinLogs project
 
 INSERT INTO species
     (common_name, scientific_name, family, habitat, max_length_m, diet, conservation_status)

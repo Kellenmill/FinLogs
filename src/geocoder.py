@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "SharkData/1.0 (CIT 381 student project)"
+USER_AGENT = "FinLogs/1.0 (student project)"
 
 
 class GeocoderUnavailable(Exception):

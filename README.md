@@ -1,8 +1,10 @@
-# Shark Data
+# FinLogs
 
-Shark Data is a CIT 381: AI Software Engineering I project. It is a web app for marine biologists and researchers to search shark species, view a map of where sharks live, and record their own shark sightings.
+**Shark sightings and habitat zones on a map.**
 
-It is built with Python, Flask, and SQLite.
+FinLogs is a web app for marine biologists and researchers to search shark species, view a map of where sharks live, and record their own shark sightings.
+
+It is built with Python, Flask, and SQLite. It began as a project for CIT 381: AI Software Engineering I, where it was called Shark Data.
 
 ## Current Capability
 

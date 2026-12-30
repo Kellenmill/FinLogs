@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document records how AI was used while building the Shark Data project. AI helped with planning, drafting, and reviewing, but I made all of the engineering decisions and the project ideas are my own.
+This document records how AI was used while building FinLogs (called Shark Data during the course). AI helped with planning, drafting, and reviewing, but I made all of the engineering decisions and the project ideas are my own.
 
 ## Tools Used
 

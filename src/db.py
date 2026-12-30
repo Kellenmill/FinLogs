@@ -1,4 +1,4 @@
-"""SQLite helpers for the Shark Data app (based on the Flask tutorial pattern)."""
+"""SQLite helpers for the FinLogs app (based on the Flask tutorial pattern)."""
 
 import sqlite3
 

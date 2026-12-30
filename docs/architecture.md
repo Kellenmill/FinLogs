@@ -2,7 +2,7 @@
 
 ## Overview
 
-Shark Data uses a simple structure with three main parts, plus one outside service:
+FinLogs uses a simple structure with three main parts, plus one outside service:
 
 - Client (browser pages)
 - Server (Flask application)

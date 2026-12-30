@@ -22,7 +22,7 @@ from flask.cli import with_appcontext
 
 from db import get_db
 
-USER_AGENT = "SharkData/1.0 (CIT 381 student project)"
+USER_AGENT = "FinLogs/1.0 (student project)"
 
 OCCURRENCES = "Recorded occurrences (OBIS)"
 NURSERY = "Nursery"

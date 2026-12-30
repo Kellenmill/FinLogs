@@ -31,7 +31,7 @@ class LookupPlaceTests(unittest.TestCase):
         lookup_place("Isla Guadalupe")
         request = urlopen.call_args[0][0]
         self.assertIn("q=Isla+Guadalupe", request.full_url)
-        self.assertIn("SharkData", request.get_header("User-agent"))
+        self.assertIn("FinLogs", request.get_header("User-agent"))
 
     @mock.patch("geocoder.urllib.request.urlopen")
     def test_network_problems_raise_unavailable(self, urlopen):

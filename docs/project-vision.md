@@ -2,7 +2,7 @@
 
 ## Project
 
-Shark Data is a web app that collects information about shark species and displays it through a searchable interface and a map of where sharks live. Users can also record and manage their own shark sightings.
+FinLogs is a web app that collects information about shark species and displays it through a searchable interface and a map of where sharks live. Users can also record and manage their own shark sightings.
 
 ## Problem
 

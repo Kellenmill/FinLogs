@@ -1,4 +1,4 @@
--- Shark Data schema
+-- FinLogs schema
 -- Running this file resets the database (drops and recreates tables).
 
 DROP TABLE IF EXISTS zones;
